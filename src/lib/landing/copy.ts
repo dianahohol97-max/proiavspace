@@ -222,7 +222,7 @@ const uk: LandingCopy = {
       plus: {
         name: 'Плюс',
         note: 'Для повного робочого сезону',
-        bullets: ['Все з Базового', 'Статистика переглядів', 'Чайові від клієнтів'],
+        bullets: ['Все з Базового', 'Статистика переглядів', '500 ГБ сховища'],
       },
       pro: {
         name: 'Максимальний',
@@ -412,7 +412,7 @@ const en: LandingCopy = {
       plus: {
         name: 'Plus',
         note: 'For a full working season',
-        bullets: ['Everything in Basic', 'View statistics', 'Client tips'],
+        bullets: ['Everything in Basic', 'View statistics', '500 GB of storage'],
       },
       pro: {
         name: 'Maximum',

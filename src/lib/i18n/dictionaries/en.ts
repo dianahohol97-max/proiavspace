@@ -433,7 +433,7 @@ export const en: Dictionary = {
     featureSupport: 'Priority support',
     noteFree: 'For your first galleries',
     noteBasic: 'Removes branding, adds your logo and video',
-    notePlus: 'Stats and tips',
+    notePlus: 'View and download statistics',
     notePro: 'Priority support',
     storage: 'of storage',
     upgrade: 'Switch to this plan',
