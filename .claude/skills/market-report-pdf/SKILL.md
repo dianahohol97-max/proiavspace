@@ -29,16 +29,8 @@ Generate a professional, visually polished PDF marketing report using the Python
 ### Step 1: Collect All Available Data
 Gather data from all previous skill runs. Check for these files in the project directory:
 
-**Primary data sources:**
-- `MARKETING-AUDIT.md` -- Overall audit results
-- `LANDING-CRO.md` -- Landing page conversion analysis
-- `SEO-AUDIT.md` -- SEO findings
-- `BRAND-VOICE.md` -- Brand voice analysis
-- `COMPETITOR-ANALYSIS.md` -- Competitor comparison data
-- `FUNNEL-ANALYSIS.md` -- Funnel analysis
-- `SOCIAL-AUDIT.md` -- Social media audit
-- `EMAIL-AUDIT.md` -- Email marketing audit
-- `AD-AUDIT.md` -- Advertising audit
+**Primary data source:**
+- `MARKETING-AUDIT.md` -- Overall audit results from `/market audit` (scores, findings, competitor comparison)
 
 **If no previous data exists:**
 1. Recommend the user run `/market audit <url>` first for the best results
@@ -327,15 +319,12 @@ The PDF uses a professional color palette:
 
 ## Integration with Other Skills
 
-This skill works best when combined with other audit skills. The recommended workflow:
+This skill works best after a full audit. The recommended workflow:
 
-1. Run `/market audit <url>` -- Generates comprehensive audit data
-2. Run `/market competitors <url>` -- Adds competitor comparison data
-3. Run `/market seo <url>` -- Adds detailed SEO findings
-4. Run `/market landing <url>` -- Adds CRO analysis
-5. Run `/market report-pdf <url>` -- Compiles everything into a PDF
+1. Run `/market audit <url>` -- Generates comprehensive audit data, including the competitor comparison
+2. Run `/market report-pdf <url>` -- Compiles it into a PDF
 
-The PDF report skill will automatically look for output files from these skills and incorporate their data into the report JSON.
+The PDF report skill looks for `MARKETING-AUDIT.md` and builds the report JSON from it.
 
 ## Output
 - **File:** `MARKETING-REPORT-<domain>.pdf`

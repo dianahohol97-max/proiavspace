@@ -369,7 +369,5 @@ Full report saved to: MARKETING-AUDIT.md
 
 ## Cross-Skill Integration
 
-- If `COMPETITOR-REPORT.md` exists in the current directory, incorporate its findings
-- If `BRAND-VOICE.md` exists, use it to contextualize content analysis
 - Reference other available analyses in the executive summary
-- Suggest follow-up commands: `/market copy`, `/market funnel`, `/market competitors` for deeper dives
+- Suggest follow-up commands: `/market report-pdf` for a client-ready PDF, `/market proposal` to turn the findings into a proposal

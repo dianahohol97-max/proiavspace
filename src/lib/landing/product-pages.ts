@@ -228,7 +228,7 @@ const tsiny: ProductPageContent = {
     { type: 'h2', text: 'Що входить у всі тарифи' },
     {
       type: 'p',
-      text: 'Навіть на безкоштовному тарифі галерея повноцінна: клієнт обирає фото сердечками, ви ставите пароль і термін дії, клієнт завантажує оригінали поштучно або одним архівом. Кількість галерей не обмежена — рахується лише місце, яке займають файли.',
+      text: 'Навіть на безкоштовному тарифі галерея повноцінна: клієнт обирає фото сердечками, ви ставите пароль і термін дії, клієнт завантажує оригінали поштучно або одним архівом. Кількість галерей не обмежена — рахується лише місце, яке займають файли. На безкоштовному тарифі кожна галерея відкрита для клієнтів 30 днів, а платний тариф знімає строк.',
     },
     { type: 'h2', text: 'Чим відрізняються платні тарифи' },
     { type: 'h3', text: `Базовий — ${uah(P.basic.priceUahMonth)} на місяць` },
@@ -775,7 +775,7 @@ const gallery4you = comparison({
   ],
   whenThem: ['[УТОЧНИТИ: у чому Gallery4you об’єктивно сильніший]'],
   whenUs: [
-    'Вам потрібен безкоштовний тариф без терміну і без картки.',
+    `Хочете почати безкоштовно й без картки: ${P.free.storageGb} ГБ, кожна галерея відкрита для клієнтів 30 днів.`,
     'Хочете гнучкий дизайн галереї: пʼять розкладок, три настрої, власні шрифти й обкладинку з відео.',
   ],
   faq: [],
@@ -944,7 +944,7 @@ const mihratsiiaEn: ProductPageCopy = {
     },
     {
       type: 'p',
-      text: `Free plans, for reference: Pixieset Free gives 3 GB without originals; Pic-Time Free gives 10 GB that drops to 3 GB after 3–6 months (by their own data); proiav Free gives ${P.free.storageGb} GB with originals and no time limit.`,
+      text: `Free plans, for reference: Pixieset Free gives 3 GB without originals; Pic-Time Free gives 10 GB that drops to 3 GB after 3–6 months (by their own data); proiav Free gives ${P.free.storageGb} GB with originals; each gallery stays open to clients for 30 days.`,
     },
     { type: 'h2', text: 'Import a gallery, get a month of Basic free' },
     {
@@ -1077,7 +1077,7 @@ const mihratsiia: ProductPageContent = {
     },
     {
       type: 'p',
-      text: `Для довідки про безкоштовні тарифи: Pixieset Free — 3 ГБ без оригіналів; Pic-Time Free — 10 ГБ, що зменшуються до 3 ГБ через 3–6 місяців (за їхніми ж даними); проЯв Безкоштовний — ${P.free.storageGb} ГБ з оригіналами й без терміну. Усі тарифи — на сторінці [тарифів проЯв](/uk/tsiny).`,
+      text: `Для довідки про безкоштовні тарифи: Pixieset Free — 3 ГБ без оригіналів; Pic-Time Free — 10 ГБ, що зменшуються до 3 ГБ через 3–6 місяців (за їхніми ж даними); проЯв Безкоштовний — ${P.free.storageGb} ГБ з оригіналами; кожна галерея відкрита для клієнтів 30 днів. Усі тарифи — на сторінці [тарифів проЯв](/uk/tsiny).`,
     },
     { type: 'h2', text: 'Імпортуй галерею — місяць Базового безкоштовно' },
     {
