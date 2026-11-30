@@ -25,7 +25,7 @@ export interface PlanFeatures {
   video: boolean
   /** Gallery view/download statistics. */
   stats: boolean
-  /** Client tips (не реалізовано ще — гейт на майбутнє). */
+  /** Client tips — not built yet; off on every plan until the feature ships. */
   tips: boolean
   prioritySupport: boolean
 }
@@ -79,7 +79,6 @@ export const GALLERY_PLANS: Record<GalleryPlanId, GalleryPlan> = {
       photographerLogo: true,
       video: true,
       stats: true,
-      tips: true,
     },
   },
   pro: {
@@ -94,7 +93,6 @@ export const GALLERY_PLANS: Record<GalleryPlanId, GalleryPlan> = {
       photographerLogo: true,
       video: true,
       stats: true,
-      tips: true,
       prioritySupport: true,
     },
   },
