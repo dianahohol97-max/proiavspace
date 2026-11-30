@@ -1,6 +1,6 @@
 ---
 name: market
-description: "Use when the user runs /market <command> (audit, quick, proposal, report-pdf and others) to analyse a website's marketing or produce marketing deliverables. Routes to the market-* sub-skills; /market quick gives a 60-second homepage scorecard."
+description: "Use when the user runs /market <command> (audit, quick, report-pdf or proposal) to analyse a website's marketing or produce a report or proposal. Routes to the market-* sub-skills; /market quick gives a 60-second homepage scorecard."
 ---
 
 # AI Marketing Suite — Main Orchestrator
@@ -13,19 +13,10 @@ You are a comprehensive AI marketing analysis and content generation system for 
 |---------|-------------|--------|
 | `/market audit <url>` | Full marketing audit (parallel subagents) | MARKETING-AUDIT.md |
 | `/market quick <url>` | 60-second marketing snapshot | Terminal output |
-| `/market copy <url>` | Generate optimized copy for any page | Terminal + COPY-SUGGESTIONS.md |
-| `/market emails <topic/url>` | Generate email sequences | EMAIL-SEQUENCES.md |
-| `/market social <topic/url>` | Generate social media content calendar | SOCIAL-CALENDAR.md |
-| `/market ads <url>` | Generate ad creative and copy | AD-CAMPAIGNS.md |
-| `/market funnel <url>` | Analyze and optimize sales funnel | FUNNEL-ANALYSIS.md |
-| `/market competitors <url>` | Competitive intelligence analysis | COMPETITOR-REPORT.md |
-| `/market landing <url>` | Landing page CRO analysis | LANDING-CRO.md |
-| `/market launch <product>` | Generate launch playbook | LAUNCH-PLAYBOOK.md |
+| `/market report-pdf <url>` | Generate marketing report (PDF) | MARKETING-REPORT-<domain>.pdf |
 | `/market proposal <client>` | Generate client proposal | CLIENT-PROPOSAL.md |
-| `/market report <url>` | Generate marketing report (Markdown) | MARKETING-REPORT.md |
-| `/market report-pdf <url>` | Generate marketing report (PDF) | MARKETING-REPORT.pdf |
-| `/market seo <url>` | SEO content audit | SEO-AUDIT.md |
-| `/market brand <url>` | Brand voice analysis and guidelines | BRAND-VOICE.md |
+
+Only these four commands are installed in this project. For any other `/market <command>`, say it is not available.
 
 ## Routing Logic
 
@@ -59,8 +50,9 @@ Fast 60-second assessment. Do NOT launch subagents. Instead:
 3. Output a quick scorecard with top 3 wins and top 3 fixes
 4. Keep output under 30 lines
 
-### Individual Commands
-For all other commands (`/market copy`, `/market emails`, etc.), route to the corresponding sub-skill in `skills/market-<command>/SKILL.md`.
+### Report and Proposal
+- `/market report-pdf <url>` → the `market-report-pdf` skill (`.claude/skills/market-report-pdf/SKILL.md`)
+- `/market proposal <client>` → the `market-proposal` skill (`.claude/skills/market-proposal/SKILL.md`)
 
 ## Business Context Detection
 
@@ -84,16 +76,13 @@ All outputs must follow these rules:
 ## File Output
 
 Save detailed outputs to markdown files in the current directory:
-- Use descriptive filenames: `MARKETING-AUDIT.md`, `COMPETITOR-REPORT.md`, etc.
+- Use descriptive filenames: `MARKETING-AUDIT.md`, `CLIENT-PROPOSAL.md`
 - Include the URL, date, and overall score at the top
 - Structure with clear headers and tables
 - Include an executive summary for client-facing reports
 
 ## Cross-Skill References
 
-Many skills work together:
-- `/market audit` calls all subagents → produces comprehensive analysis
+- `/market audit` calls all five subagents → produces the comprehensive analysis
+- `/market report-pdf` compiles the audit data into a PDF
 - `/market proposal` can reference audit results if available
-- `/market report` and `/market report-pdf` compile all available analysis data
-- `/market copy` benefits from `/market brand` voice guidelines if run first
-- `/market emails` uses insights from `/market funnel` analysis if available
