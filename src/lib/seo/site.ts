@@ -9,12 +9,11 @@ export const BRAND = 'проЯв'
 export const BRAND_LATIN = 'proiav'
 
 /**
- * Marketing pages are indexed only in these languages. The other locales are
- * client-facing (galleries, booking, photographer sites): their marketing
- * pages render the English copy with Ukrainian payment realities, so they
- * stay noindex,follow until they are genuinely localized.
+ * The site is Ukrainian only: marketing pages exist and are indexed in uk
+ * alone. Other locales live only on client-facing pages (galleries, booking,
+ * photographer sites) — the middleware redirects every other /xx/ URL to /uk.
  */
-export const INDEXED_LOCALES: readonly Locale[] = ['uk', 'en']
+export const INDEXED_LOCALES: readonly Locale[] = ['uk']
 
 export function isIndexedLocale(locale: string): boolean {
   return (INDEXED_LOCALES as readonly string[]).includes(locale)

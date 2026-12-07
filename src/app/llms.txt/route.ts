@@ -13,7 +13,7 @@ const pricing = [
   `- Безкоштовно: ${P.free.storageGb} ГБ сховища, необмежена кількість галерей, кожна безкоштовна галерея відкрита для клієнтів 30 днів (потім закривається, файли видаляються ще через 7 днів).`,
   `- Після кінця платного тарифу: 14 днів повний доступ; якщо файли понад ${P.free.storageGb} ГБ — галереї закриваються для клієнтів, файли зберігаються 60 днів, потім видаляються (з попередженнями листом).`,
   `- Базовий: ${P.basic.priceUahMonth} грн/міс (${P.basic.priceUahYear} грн/рік) — ${tb(P.basic.storageGb)}, без брендингу платформи, свій логотип, відео.`,
-  `- Плюс: ${P.plus.priceUahMonth} грн/міс (${P.plus.priceUahYear} грн/рік) — ${tb(P.plus.storageGb)}, статистика, чайові від клієнтів.`,
+  `- Плюс: ${P.plus.priceUahMonth} грн/міс (${P.plus.priceUahYear} грн/рік) — ${tb(P.plus.storageGb)}, статистика переглядів і завантажень.`,
   `- Максимальний: ${P.pro.priceUahMonth} грн/міс (${P.pro.priceUahYear} грн/рік) — ${tb(P.pro.storageGb)}, пріоритетна підтримка.`,
   '- Річна оплата — два місяці в подарунок.',
 ].join('\n')
@@ -66,7 +66,6 @@ ${pricing}
 - Перехід з Pixieset: https://proiav.space/uk/mihratsiia
 - Демо клієнтської галереї: https://proiav.space/uk/gallery-demo
 - Блог із порадами для фотографів: https://proiav.space/uk/blog
-- English: https://proiav.space/en
 `
 
 export function GET() {

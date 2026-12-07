@@ -25,7 +25,7 @@ export interface PlanFeatures {
   video: boolean
   /** Gallery view/download statistics. */
   stats: boolean
-  /** Client tips (не реалізовано ще — гейт на майбутнє). */
+  /** Client tips — not built yet; off on every plan until the feature ships. */
   tips: boolean
   prioritySupport: boolean
 }
@@ -79,7 +79,6 @@ export const GALLERY_PLANS: Record<GalleryPlanId, GalleryPlan> = {
       photographerLogo: true,
       video: true,
       stats: true,
-      tips: true,
     },
   },
   pro: {
@@ -94,7 +93,6 @@ export const GALLERY_PLANS: Record<GalleryPlanId, GalleryPlan> = {
       photographerLogo: true,
       video: true,
       stats: true,
-      tips: true,
       prioritySupport: true,
     },
   },
@@ -183,10 +181,11 @@ export function sitePlanPriceUah(plan: SitePlan, period: BillingPeriod): number 
  */
 export function effectiveGalleryPlan(
   plan: string,
-  graceUntil: string | null | undefined
+  graceUntil: string | null | undefined,
+  now: number = Date.now()
 ): GalleryPlan {
   const known = isGalleryPlanId(plan) ? GALLERY_PLANS[plan] : GALLERY_PLANS.free
-  if (graceUntil && new Date(graceUntil).getTime() < Date.now()) {
+  if (graceUntil && new Date(graceUntil).getTime() < now) {
     return GALLERY_PLANS.free
   }
   return known

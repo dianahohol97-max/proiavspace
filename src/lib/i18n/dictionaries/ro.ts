@@ -695,7 +695,7 @@ export const ro: PartialDictionary = {
     featureSupport: 'Asistență prioritară',
     noteFree: 'Pentru primele galerii',
     noteBasic: 'Fără brandingul nostru, cu logoul dumneavoastră și video',
-    notePlus: 'Statistici și bacșiș',
+    notePlus: 'Statistici de vizualizări și descărcări',
     notePro: 'Asistență prioritară',
     storage: 'spațiu de stocare',
     upgrade: 'Trec la acest plan',

@@ -115,7 +115,7 @@ export function billingOverview(input: {
 }): BillingOverview {
   const now = input.now ?? Date.now()
   const { profile } = input
-  const effective = effectiveGalleryPlan(profile.plan, profile.grace_until)
+  const effective = effectiveGalleryPlan(profile.plan, profile.grace_until, now)
   const planId = effective.id
   const isFree = planId === 'free'
 

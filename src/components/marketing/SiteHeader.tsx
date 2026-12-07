@@ -16,7 +16,6 @@ export async function marketingHeaderLabels(locale: Locale): Promise<MarketingHe
     mainNavAria: pages.mainNavAria,
     menuOpen: pages.menuOpen,
     menuClose: pages.menuClose,
-    language: pages.languageAria,
   }
 }
 

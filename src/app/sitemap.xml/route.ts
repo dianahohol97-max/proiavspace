@@ -14,7 +14,7 @@ export const revalidate = 3600
  * and published photographer sites.
  *
  * Deliberately absent: client galleries (/g), booking pages (/b), the
- * dashboard, and every locale except uk/en (noindex until localized).
+ * dashboard, and every locale except uk (the site is Ukrainian only).
  */
 interface Entry {
   path: string
