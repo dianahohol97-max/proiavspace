@@ -658,7 +658,7 @@ export const pl: PartialDictionary = {
     featureSupport: 'Priorytetowe wsparcie',
     noteFree: 'Na pierwsze galerie',
     noteBasic: 'Bez brandingu, z własnym logo i wideo',
-    notePlus: 'Statystyki i napiwki',
+    notePlus: 'Statystyki wyświetleń i pobrań',
     notePro: 'Priorytetowe wsparcie',
     storage: 'miejsca',
     upgrade: 'Przejdź na ten plan',

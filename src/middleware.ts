@@ -1,12 +1,21 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { defaultLocale, isLocale, locales } from '@/lib/i18n/config'
+import { defaultLocale, locales } from '@/lib/i18n/config'
 import { captureRefParam } from '@/lib/referrals'
 import { updateSession } from '@/lib/supabase/middleware'
 
 /**
+ * Client-facing pages that keep every language: the client gallery (/g), its
+ * demo, and the photographer's booking page and site (/b, /s). Everything
+ * else — landing, blog, pricing, legal texts, login, the dashboard — is
+ * Ukrainian only.
+ */
+const MULTILINGUAL = /^\/(g|b|s|gallery-demo)(\/|$)/
+
+/**
  * Two jobs:
- *   1. Locale routing — every page URL is prefixed with /uk or /en;
- *      bare paths redirect to the default locale (uk).
+ *   1. Locale routing — every page URL is prefixed with a locale. Bare paths
+ *      redirect to /uk; a non-uk prefix survives only on the client-facing
+ *      pages above, elsewhere it redirects permanently to the /uk page.
  *   2. Supabase session refresh on every matched request.
  * API routes and the auth callback are excluded from locale handling
  * by the matcher below.
@@ -24,14 +33,20 @@ export async function middleware(request: NextRequest) {
 
   if (!hasLocale) {
     const url = request.nextUrl.clone()
-    // The phone app starts at /dashboard (lib/app/manifest.ts): open it in the
-    // language the photographer last used the dashboard in (cookie set by
-    // components/app/AppShell), not always in Ukrainian.
-    const remembered = request.cookies.get('dash_locale')?.value
-    const locale =
-      /^\/dashboard(\/|$)/.test(pathname) && remembered && isLocale(remembered) ? remembered : defaultLocale
-    url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`
+    url.pathname = `/${defaultLocale}${pathname === '/' ? '' : pathname}`
     const redirect = NextResponse.redirect(url)
+    captureRefParam(request, redirect)
+    return redirect
+  }
+
+  // /en/tsiny → /uk/tsiny: the site itself is Ukrainian only. 308 keeps the
+  // method and tells search engines the old English URLs have moved.
+  const prefix = pathname.split('/')[1]
+  const rest = pathname.slice(prefix.length + 1)
+  if (prefix !== defaultLocale && !MULTILINGUAL.test(rest)) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${defaultLocale}${rest}`
+    const redirect = NextResponse.redirect(url, 308)
     captureRefParam(request, redirect)
     return redirect
   }

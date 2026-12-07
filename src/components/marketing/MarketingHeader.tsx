@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Logo } from '@/components/Logo'
-import { LangList, LangPicker } from '@/components/LangPicker'
 import { AuthNav, useAuthed, type AuthNavLabels } from '@/components/landing/AuthNav'
 import type { Locale } from '@/lib/i18n/config'
 import type { NavLink } from '@/lib/seo/nav'
@@ -14,7 +13,6 @@ export interface MarketingHeaderLabels extends AuthNavLabels {
   mainNavAria: string
   menuOpen: string
   menuClose: string
-  language: string
 }
 
 /** Below this width the links fold into the burger panel (matches the CSS). */
@@ -144,9 +142,6 @@ export function MarketingHeader({
           </nav>
           <div className={h.actions}>
             <AuthNav locale={locale} labels={labels} authed={authed} linkClassName={h.signIn} ctaClassName={h.cta} />
-            <span className={h.lang}>
-              <LangPicker current={locale} label={labels.language} />
-            </span>
             <button
               ref={buttonRef}
               type="button"
@@ -192,10 +187,6 @@ export function MarketingHeader({
               {authed ? labels.dashboard : labels.signIn}
             </Link>
           </nav>
-          <div className={h.panelLang} style={{ maxWidth }}>
-            <span className={h.panelLangLabel}>{labels.language}</span>
-            <LangList current={locale} label={labels.language} className={h.langList} onNavigate={onItem} />
-          </div>
         </div>
       </div>
     </>

@@ -688,7 +688,7 @@ export const it: PartialDictionary = {
     featureSupport: 'Assistenza prioritaria',
     noteFree: 'Per le tue prime gallerie',
     noteBasic: 'Rimuove il nostro marchio, aggiunge il tuo logo e i video',
-    notePlus: 'Statistiche e mance',
+    notePlus: 'Statistiche di visualizzazioni e download',
     notePro: 'Assistenza prioritaria',
     storage: 'di spazio',
     upgrade: 'Passa a questo piano',

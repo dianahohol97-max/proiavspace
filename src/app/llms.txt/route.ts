@@ -66,7 +66,6 @@ ${pricing}
 - Перехід з Pixieset: https://proiav.space/uk/mihratsiia
 - Демо клієнтської галереї: https://proiav.space/uk/gallery-demo
 - Блог із порадами для фотографів: https://proiav.space/uk/blog
-- English: https://proiav.space/en
 `
 
 export function GET() {

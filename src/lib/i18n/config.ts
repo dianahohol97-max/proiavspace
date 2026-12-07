@@ -1,7 +1,10 @@
-// All 9 languages are fully translated: dashboard, landing, pricing, legal
-// texts (translations, the Ukrainian edition is binding), client pages, AI
-// culling. tests/audit-storage/i18n-parity.test.ts keeps them in sync — a new
-// string goes into every language. Glossary: docs/i18n/GLOSSARY.md.
+// The site (landing, blog, pricing, legal texts, login, dashboard) is
+// Ukrainian only: the middleware redirects /xx/... to /uk/... everywhere
+// except the client-facing pages — the gallery (/g), its demo, booking (/b)
+// and photographer sites (/s) — where clients switch between all 9 languages.
+// The dictionaries keep every string translated anyway;
+// tests/audit-storage/i18n-parity.test.ts keeps them in sync — a new string
+// goes into every language. Glossary: docs/i18n/GLOSSARY.md.
 export const locales = ['uk', 'en', 'pl', 'de', 'es', 'fr', 'it', 'ro', 'pt'] as const
 export type Locale = (typeof locales)[number]
 export const defaultLocale: Locale = 'uk'

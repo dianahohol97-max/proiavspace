@@ -9,14 +9,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * Mounted on every dashboard page (layout): registers the phone app's service
- * worker (public/dashboard-sw.js), remembers the dashboard language for the
- * app's start page (/dashboard → middleware), and once a day refreshes the
+ * worker (public/dashboard-sw.js) and once a day refreshes the
  * cached offline screen so a new deploy's version reaches phones.
  * Renders nothing; every step is optional and fails silently.
  */
 export function AppShell({ locale }: { locale: string }) {
   useEffect(() => {
-    document.cookie = `dash_locale=${locale}; path=/; max-age=31536000; samesite=lax`
     if (!('serviceWorker' in navigator)) return
     navigator.serviceWorker.register(APP_SW_URL, { scope: '/' }).catch(() => {})
     try {

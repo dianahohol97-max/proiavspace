@@ -693,7 +693,7 @@ export const pt: PartialDictionary = {
     featureSupport: 'Suporte prioritário',
     noteFree: 'Para as primeiras galerias',
     noteBasic: 'Sem a nossa marca, com o seu logótipo e vídeo',
-    notePlus: 'Estatísticas e gorjetas',
+    notePlus: 'Estatísticas de visualizações e downloads',
     notePro: 'Suporte prioritário',
     storage: 'de armazenamento',
     upgrade: 'Mudar para este plano',
