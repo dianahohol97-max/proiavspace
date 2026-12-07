@@ -36,6 +36,12 @@ export interface SignedReadUrlOptions {
    * (Content-Disposition: attachment).
    */
   downloadFileName?: string
+  /**
+   * Sign at this moment instead of the start of the caching window, so the
+   * URL lives the full expiresInSeconds (links mailed to support: 7 days,
+   * the S3 maximum — a window-aligned URL would expire up to 1.75 days early).
+   */
+  signFromNow?: boolean
 }
 
 export interface MultipartUpload {
@@ -46,6 +52,13 @@ export interface MultipartUpload {
 export interface UploadedPart {
   partNumber: number
   etag: string
+}
+
+/** A part the storage already holds for an open multipart upload (ListParts). */
+export interface StoredPart {
+  partNumber: number
+  etag: string
+  sizeBytes: number
 }
 
 export interface UnfinishedMultipartUpload {
@@ -90,6 +103,15 @@ export interface StorageProvider {
   completeMultipartUpload(key: string, uploadId: string, parts: UploadedPart[]): Promise<void>
 
   abortMultipartUpload(key: string, uploadId: string): Promise<void>
+
+  /**
+   * Parts already stored for an open multipart upload, sorted by number, or
+   * null when the upload no longer exists (completed, aborted by the cleanup
+   * cron). Lets the browser resume after a dropped network or a reloaded tab,
+   * and lets the server complete an upload without trusting — or even
+   * receiving — the browser's ETags.
+   */
+  listParts(key: string, uploadId: string): Promise<StoredPart[] | null>
 
   /**
    * Multipart uploads that were started but never completed or aborted (a

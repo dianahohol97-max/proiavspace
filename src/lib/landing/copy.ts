@@ -1,5 +1,12 @@
 import type { Locale } from '@/lib/i18n/config'
 import type { GalleryPlanId } from '@/lib/plans'
+import { pl } from './locales/pl'
+import { de } from './locales/de'
+import { es } from './locales/es'
+import { fr } from './locales/fr'
+import { it } from './locales/it'
+import { ro } from './locales/ro'
+import { pt } from './locales/pt'
 
 /**
  * Marketing landing copy. Kept apart from the app dictionaries — this text
@@ -7,7 +14,7 @@ import type { GalleryPlanId } from '@/lib/plans'
  */
 
 export interface LandingCopy {
-  nav: { features: string; galleries: string; pricing: string; blog: string; signIn: string; ctaShort: string; dashboard: string }
+  nav: { features: string; galleries: string; pricing: string; themes: string; blog: string; signIn: string; ctaShort: string; dashboard: string }
   hero: {
     chips: string[]
     titleBefore: string
@@ -20,8 +27,11 @@ export interface LandingCopy {
     ctaNote: string
     statNumber: string
     statText: string
-    mockName: string
-    mockTitle: string
+    /** Hero card: the client's «Shoot → Editing → Ready» status. */
+    status: { steps: [string, string, string]; now: string; eta: string }
+    /** Hero gallery card title per category, in the order of `chips`
+     *  (weddings, families, portraits, studios). */
+    galleryTitles: [string, string, string, string]
   }
   strip: { label: string }
   products: {
@@ -29,7 +39,9 @@ export interface LandingCopy {
     titleBefore: string
     titleAccent: string
     lede: string
-    items: { no: string; title: string; text: string; tagStrong: string; tagRest: string }[]
+    gallery: { no: string; title: string; text: string; tagStrong: string; tagRest: string }
+    /** New gallery features, each shown with a real screenshot of the interface. */
+    features: { no: string; title: string; text: string; tagStrong: string; tagRest: string; alt: string }[]
   }
   bento: {
     label: string
@@ -40,13 +52,13 @@ export interface LandingCopy {
       galleryPhoto: string
       protection: { label: string; text: string }
       archive: { label: string; text: string }
-      brand: { label: string; text: string }
+      watermark: { label: string; text: string }
       stats: { label: string; number: string; text: string }
       themes: { label: string; text: string; chips: string[] }
       previewPhoto: string
-      importZip: { label: string; text: string }
+      slideshow: { label: string; text: string }
       video: { label: string; text: string }
-      language: { label: string; text: string }
+      languages: { label: string; text: string }
     }
   }
   principles: {
@@ -78,7 +90,7 @@ export interface LandingCopy {
   }
   faq: { label: string; title: string; items: { q: string; a: string }[] }
   final: { label: string; titleBefore: string; titleAccent: string; cta: string }
-  footer: { tagline: string; blog: string; terms: string; privacy: string }
+  footer: { tagline: string; blog: string; terms: string; privacy: string; support: string }
 }
 
 const uk: LandingCopy = {
@@ -86,6 +98,7 @@ const uk: LandingCopy = {
     features: 'Можливості',
     galleries: 'Галереї',
     pricing: 'Тарифи',
+    themes: 'Теми',
     blog: 'Блог',
     signIn: 'Увійти',
     ctaShort: 'Почати безкоштовно',
@@ -103,23 +116,47 @@ const uk: LandingCopy = {
     ctaNote: '3 ГБ безкоштовно, кожна галерея відкрита 30 днів. Без картки.',
     statNumber: '30 000',
     statText: 'фотографій передано клієнтам через галереї проЯв',
-    mockName: 'Олена Романюк',
-    mockTitle: 'Весільні історії',
+    status: { steps: ['Зйомка', 'Обробка', 'Готово'], now: 'зараз', eta: 'Орієнтовно до 14 грудня' },
+    galleryTitles: ['Весільні історії', 'Сімейні історії', 'Портрети', 'Студійні зйомки'],
   },
   strip: { label: 'Роботи фотографів' },
   products: {
-    label: 'Клієнтські галереї',
+    label: 'Галереї · відбір · статус зйомки',
     titleBefore: 'Клієнтська галерея для фотографа — ',
     titleAccent: 'під вашим брендом',
     lede:
-      'Усе починається з галерей — саме там фотограф щотижня зустрічається з клієнтом.',
-    items: [
+      'Усе починається з галереї — саме там фотограф щотижня зустрічається з клієнтом. Нове в галереях: відбір браку, статус зйомки для клієнта й завантаження, яке переживає обрив звʼязку. Нижче — справжні екрани.',
+    gallery: {
+      no: '01 — Галереї',
+      title: 'Передавайте зйомки красиво',
+      text: 'Завантажуєте фотографії — клієнт отримує красиве посилання й качає сам, без Google Drive і питань «як завантажити». Обране, пароль, термін дії, архів, статистика.',
+      tagStrong: 'Оригінали без стискання.',
+      tagRest: ' Файли — як зняли',
+    },
+    features: [
       {
-        no: '01 — Галереї',
-        title: 'Передавайте зйомки красиво',
-        text: 'Завантажуєте фотографії — клієнт отримує красиве посилання й качає сам, без Google Drive і питань «як завантажити». Обране, пароль, термін дії, архів, статистика.',
-        tagStrong: 'Оригінали без стискання.',
-        tagRest: ' Файли — як зняли',
+        no: '02 — AI-відбір',
+        title: 'Брак підсвічується, рішення — ваше',
+        text: 'Розмиті кадри, повтори в серіях і заплющені очі позначаються автоматично, кращий кадр серії видно поруч з іншими. Аналіз іде у вашому браузері — фото нікуди не надсилаються.',
+        tagStrong: 'Нічого не ховається само.',
+        tagRest: ' Кадр зникає для клієнта, лише коли ви це підтвердите',
+        alt: 'Панель «Відбір кадрів»: позначки «Повтор» і «Розмито» на кадрах і фільтр «Потенційний брак»',
+      },
+      {
+        no: '03 — Статус зйомки',
+        title: 'Клієнт бачить, де зараз його фото',
+        text: 'Поки галерея порожня, за тим самим посиланням клієнт бачить етапи «Зйомка → Обробка → Готово» і орієнтовну дату, якщо ви її вказали. Щойно фото готові — на тому ж місці відкривається галерея.',
+        tagStrong: 'Один перемикач у кабінеті.',
+        tagRest: ' Зміни видно клієнту одразу',
+        alt: 'Екран статусу для клієнта: «Ваші кадри вже в роботі», етап «Обробка» і орієнтовна дата',
+      },
+      {
+        no: '04 — Надійне завантаження',
+        title: 'Обрив звʼязку — не з нуля',
+        text: 'Великі файли йдуть частинами по 8 МБ. Зникла мережа — завантаження чекає й продовжує саме. Закрили вкладку — оберіть ті самі файли, і вони докачаються з місця зупинки.',
+        tagStrong: 'Повторюється лише недокачана частина,',
+        tagRest: ' а не весь файл',
+        alt: 'Завантажувач галереї без мережі: фото вже завантажені, відео чекають на звʼязок',
       },
     ],
   },
@@ -135,7 +172,7 @@ const uk: LandingCopy = {
       galleryPhoto: 'Галерея',
       protection: { label: 'Захист', text: 'Пароль і термін дії на кожну галерею' },
       archive: { label: 'Архів', text: 'Все однією кнопкою — zip збирається без черг і очікувань' },
-      brand: { label: 'Ваш бренд', text: 'Ваше лого в галереї, нашого підпису немає — з Базового' },
+      watermark: { label: 'Водяний знак', text: 'Ваше імʼя на превʼю. Оригінали — чисті' },
       stats: { label: 'Статистика', number: '247', text: 'переглядів галереї цього тижня' },
       themes: {
         label: 'Дизайн галереї',
@@ -143,12 +180,12 @@ const uk: LandingCopy = {
         chips: ['Мозаїка', 'Колаж', 'Едіторіал', 'Квадрати', 'Портрет 3:4'],
       },
       previewPhoto: 'Превʼю без втрат швидкості',
-      importZip: { label: 'Перехід', text: 'Галереї з Pixieset чи Pic-Time — імпортом zip-архіву' },
+      slideshow: { label: 'Перегляд', text: 'Повноекранний лайтбокс і слайдшоу — і на телефоні' },
       video: {
-        label: 'Великі відео',
-        text: 'Завантаження частинами: обрив мережі на 95% коштує секунд, а не години',
+        label: 'Відео',
+        text: 'Ролики поруч із фото в тій самій галереї — з тарифу «Базовий»',
       },
-      language: { label: 'Українською', text: 'Інтерфейс для вас і клієнта — українською, тарифи в гривні' },
+      languages: { label: 'Мови', text: 'Клієнт перемикає галерею на свою мову — їх девʼять' },
     },
   },
   principles: {
@@ -161,16 +198,16 @@ const uk: LandingCopy = {
         text: 'З першого платного тарифу в галереях немає жодної згадки про нас. Клієнт бачить лише фотографа.',
       },
       {
-        title: 'Клієнту — без реєстрації',
-        text: 'Клієнт відкриває галерею за посиланням, обирає фото сердечками й завантажує оригінали без жодного акаунта.',
+        title: 'Рішення — за фотографом',
+        text: 'Автоматика лише підказує. Жоден кадр не ховається від клієнта, поки ви це не підтвердите.',
       },
       {
         title: 'Оригінали недоторканні',
         text: 'Файли зберігаються байт у байт. Клієнт переглядає швидкі превʼю, а завантажує повну якість.',
       },
       {
-        title: 'Медіа — напряму',
-        text: 'Фото й відео йдуть зі сховища просто в браузер клієнта, а не через наш сервер, — тому великі галереї й zip не чекають у черзі.',
+        title: 'Кадри не їдуть на аналіз',
+        text: 'Відбір рахується у вашому браузері. Фото не передаються стороннім сервісам, навіть модель облич вантажиться з нашого сервера.',
       },
     ],
   },
@@ -205,7 +242,7 @@ const uk: LandingCopy = {
       },
       pro: {
         name: 'Максимальний',
-        note: 'Великі архіви та щільний календар',
+        note: 'Великі архіви й насичений сезон',
         bullets: ['Все з Плюса', 'Пріоритетна підтримка', '1 ТБ сховища'],
       },
     },
@@ -231,6 +268,14 @@ const uk: LandingCopy = {
         a: "На безкоштовному тарифі внизу галереї стоїть маленький підпис «Створено на проЯв». Уже з Базового його немає: на сторінках — лише ваше ім'я, ваш логотип і ваші фотографії.",
       },
       {
+        q: 'Чи може AI-відбір сам сховати або видалити кадри?',
+        a: 'Ні. Він лише позначає ймовірний брак: розмиті кадри, повтори в серіях, заплющені очі. Від клієнта ховається тільки те, що ви самі підтвердили й сховали кнопкою, — файли при цьому не видаляються, і кожен кадр можна повернути.',
+      },
+      {
+        q: 'Що бачить клієнт, поки фото ще в обробці?',
+        a: 'Якщо ви поставили статус зйомки, за посиланням на галерею клієнт бачить етапи «Зйомка → Обробка → Готово» і орієнтовну дату, якщо ви її вказали. Коли додасте фото — там само відкриється галерея.',
+      },
+      {
         q: 'Що станеться з файлами, якщо я скасую підписку?',
         a: '14 днів усе працює як раніше. Якщо ви вміщаєтеся в безкоштовні 3 ГБ — акаунт просто стає безкоштовним. Якщо ні — галереї закриваються для клієнтів, а файли зберігаються ще 60 днів: ви бачите все в кабінеті, можете завантажити архівом або продовжити тариф. Перед видаленням попередимо листами за 30, 7 і 1 день.',
       },
@@ -251,11 +296,12 @@ const uk: LandingCopy = {
     blog: 'Блог',
     terms: 'Публічна оферта',
     privacy: 'Політика конфіденційності',
+    support: 'Підтримка',
   },
 }
 
 const en: LandingCopy = {
-  nav: { features: 'Features', galleries: 'Galleries', pricing: 'Pricing', blog: 'Blog', signIn: 'Sign in', ctaShort: 'Start for free', dashboard: 'Dashboard' },
+  nav: { features: 'Features', galleries: 'Galleries', pricing: 'Pricing', themes: 'Themes', blog: 'Blog', signIn: 'Sign in', ctaShort: 'Start for free', dashboard: 'Dashboard' },
   hero: {
     chips: ['Weddings', 'Families', 'Portraits', 'Studios'],
     titleBefore: 'Everything that happens ',
@@ -268,23 +314,47 @@ const en: LandingCopy = {
     ctaNote: '3 GB free, each gallery stays open 30 days. No card.',
     statNumber: '30 000',
     statText: 'photos delivered to clients through proiav galleries',
-    mockName: 'Olena Romaniuk',
-    mockTitle: 'Wedding stories',
+    status: { steps: ['Shoot', 'Editing', 'Ready'], now: 'now', eta: 'Expected by 14 December' },
+    galleryTitles: ['Wedding stories', 'Family stories', 'Portraits', 'Studio sessions'],
   },
   strip: { label: 'Photographers’ work' },
   products: {
-    label: 'Client galleries',
+    label: 'Galleries · culling · shoot status',
     titleBefore: 'A client gallery for photographers — ',
     titleAccent: 'under your brand',
     lede:
-      'It all starts with galleries — that is where a photographer meets clients every week.',
-    items: [
+      'It all starts with the gallery — that is where a photographer meets clients every week. New in galleries: reject culling, a shoot status for the client and uploads that survive a dropped connection. Below are the real screens.',
+    gallery: {
+      no: '01 — Galleries',
+      title: 'Deliver shoots beautifully',
+      text: 'Upload the photos — the client gets a beautiful link and downloads on their own, no Google Drive and no "how do I download this?". Favorites, password, expiry, zip, stats.',
+      tagStrong: 'Originals uncompressed.',
+      tagRest: ' Files exactly as shot',
+    },
+    features: [
       {
-        no: '01 — Galleries',
-        title: 'Deliver shoots beautifully',
-        text: 'Upload the photos — the client gets a beautiful link and downloads on their own, no Google Drive and no "how do I download this?". Favorites, password, expiry, zip, stats.',
-        tagStrong: 'Originals uncompressed.',
-        tagRest: ' Files exactly as shot',
+        no: '02 — AI culling',
+        title: 'Rejects get flagged, you decide',
+        text: 'Blurry frames, repeats within a burst and closed eyes are flagged automatically, and the best frame of a burst sits next to the rest. The analysis runs in your browser — photos are not sent anywhere.',
+        tagStrong: 'Nothing is hidden on its own.',
+        tagRest: ' A photo disappears for the client only once you confirm it',
+        alt: 'The «Photo culling» panel: «Repeat» and «Blurry» flags on photos and the «Possible rejects» filter',
+      },
+      {
+        no: '03 — Shoot status',
+        title: 'Clients see where their photos are',
+        text: 'While the gallery is empty, the same link shows the client «Shoot → Editing → Ready» and an expected date if you set one. Once the photos are in, the gallery opens right there.',
+        tagStrong: 'One switch in the dashboard.',
+        tagRest: ' The client sees changes at once',
+        alt: 'The client status screen: «Your photos are already in progress», the «Editing» step and an expected date',
+      },
+      {
+        no: '04 — Reliable upload',
+        title: 'A dropped connection is not a restart',
+        text: 'Large files go up in 8 MB parts. The network drops — the upload waits and carries on by itself. The tab was closed — choose the same files and they continue where they stopped.',
+        tagStrong: 'Only the unfinished part is repeated,',
+        tagRest: ' not the whole file',
+        alt: 'The gallery uploader offline: photos already uploaded, videos waiting for the connection',
       },
     ],
   },
@@ -300,7 +370,7 @@ const en: LandingCopy = {
       galleryPhoto: 'Gallery',
       protection: { label: 'Protection', text: 'Password and expiry on every gallery' },
       archive: { label: 'Archive', text: 'Everything in one click — the zip builds with no queues' },
-      brand: { label: 'Your brand', text: 'Your logo in the gallery and no badge of ours — from Basic' },
+      watermark: { label: 'Watermark', text: 'Your name on previews. Originals stay clean' },
       stats: { label: 'Stats', number: '247', text: 'gallery views this week' },
       themes: {
         label: 'Gallery design',
@@ -308,12 +378,12 @@ const en: LandingCopy = {
         chips: ['Masonry', 'Collage', 'Editorial', 'Squares', 'Portrait 3:4'],
       },
       previewPhoto: 'Previews with zero speed loss',
-      importZip: { label: 'Switching', text: 'Galleries from Pixieset or Pic-Time — import the zip' },
+      slideshow: { label: 'Viewing', text: 'Full-screen lightbox and slideshow — on phones too' },
       video: {
-        label: 'Large videos',
-        text: 'Chunked uploads: a network drop at 95% costs seconds, not hours',
+        label: 'Video',
+        text: 'Clips next to the photos in the same gallery — from the Basic plan',
       },
-      language: { label: 'In Ukrainian', text: 'Ukrainian for you and your client, prices in hryvnia' },
+      languages: { label: 'Languages', text: 'Clients switch the gallery to their language — nine of them' },
     },
   },
   principles: {
@@ -326,16 +396,16 @@ const en: LandingCopy = {
         text: 'From the first paid tier, galleries never mention us. The client sees only the photographer.',
       },
       {
-        title: 'No sign-up for clients',
-        text: 'Clients open the gallery from a link, heart their picks and download originals without any account.',
+        title: 'The photographer decides',
+        text: 'Automation only suggests. No photo is hidden from the client until you confirm it.',
       },
       {
         title: 'Originals are untouchable',
         text: 'Files are stored byte for byte. Clients browse fast previews and download full quality.',
       },
       {
-        title: 'Media goes direct',
-        text: 'Photos and videos travel from storage straight to the client’s browser, not through our server — so big galleries and zips never wait in a queue.',
+        title: 'Photos are not shipped off for analysis',
+        text: 'Culling runs in your browser. Photos are not passed to third-party services — even the face model loads from our own server.',
       },
     ],
   },
@@ -370,7 +440,7 @@ const en: LandingCopy = {
       },
       pro: {
         name: 'Maximum',
-        note: 'Large archives and a dense calendar',
+        note: 'Large archives and a busy season',
         bullets: ['Everything in Plus', 'Priority support', '1 TB of storage'],
       },
     },
@@ -396,6 +466,14 @@ const en: LandingCopy = {
         a: 'On the free tier a small “Made with proiav” note sits at the bottom of the gallery. From Basic up it is gone: pages carry only your name, your logo and your photos.',
       },
       {
+        q: 'Can AI culling hide or delete photos on its own?',
+        a: 'No. It only flags likely rejects: blurry frames, repeats within a burst, closed eyes. Only what you confirm and hide with the button is hidden from the client — the files are not deleted, and every photo can be brought back.',
+      },
+      {
+        q: 'What does the client see while the photos are being edited?',
+        a: 'If you set a shoot status, the gallery link shows the client «Shoot → Editing → Ready» and an expected date if you set one. Once you add the photos, the gallery opens right there.',
+      },
+      {
         q: 'What happens to files if I cancel?',
         a: 'Everything keeps working for 14 days. If you fit into the free 3 GB, the account simply becomes free. If not, galleries close to clients and files are kept for 60 more days: you still see everything, can download it or renew the plan. We email you 30, 7 and 1 day before deletion.',
       },
@@ -416,11 +494,13 @@ const en: LandingCopy = {
     blog: 'Blog',
     terms: 'Public offer',
     privacy: 'Privacy policy',
+    support: 'Support',
   },
 }
 
+const BY_LOCALE: Record<Locale, LandingCopy> = { uk, en, pl, de, es, fr, it, ro, pt }
+
+/** Landing copy in the page language (all 9 are translated; see ./locales). */
 export function getLandingCopy(locale: Locale): LandingCopy {
-  // Only Ukrainian is fully authored for marketing; every other locale gets
-  // English (client languages don't have a translated landing page).
-  return locale === 'uk' ? uk : en
+  return BY_LOCALE[locale] ?? en
 }
