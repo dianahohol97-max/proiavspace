@@ -1,5 +1,5 @@
 import type { Locale } from '@/lib/i18n/config'
-import type { GalleryPlanId, SitePlanId } from '@/lib/plans'
+import type { GalleryPlanId } from '@/lib/plans'
 
 /**
  * Marketing landing copy. Kept apart from the app dictionaries — this text
@@ -7,7 +7,7 @@ import type { GalleryPlanId, SitePlanId } from '@/lib/plans'
  */
 
 export interface LandingCopy {
-  nav: { features: string; galleries: string; sites: string; pricing: string; themes: string; blog: string; signIn: string; ctaShort: string; dashboard: string }
+  nav: { features: string; galleries: string; pricing: string; blog: string; signIn: string; ctaShort: string; dashboard: string }
   hero: {
     chips: string[]
     titleBefore: string
@@ -20,7 +20,6 @@ export interface LandingCopy {
     ctaNote: string
     statNumber: string
     statText: string
-    slotPay: string
     mockName: string
     mockTitle: string
   }
@@ -30,8 +29,6 @@ export interface LandingCopy {
     titleBefore: string
     titleAccent: string
     lede: string
-    /** Small badge word marking a not-yet-launched product (e.g. «Скоро»). */
-    soon: string
     items: { no: string; title: string; text: string; tagStrong: string; tagRest: string }[]
   }
   bento: {
@@ -43,13 +40,13 @@ export interface LandingCopy {
       galleryPhoto: string
       protection: { label: string; text: string }
       archive: { label: string; text: string }
-      payments: { label: string; text: string }
+      brand: { label: string; text: string }
       stats: { label: string; number: string; text: string }
       themes: { label: string; text: string; chips: string[] }
       previewPhoto: string
-      autoRelease: { label: string; text: string }
+      importZip: { label: string; text: string }
       video: { label: string; text: string }
-      email: { label: string; text: string }
+      language: { label: string; text: string }
     }
   }
   principles: {
@@ -71,13 +68,6 @@ export interface LandingCopy {
     fineprint: string
     plans: Record<GalleryPlanId, { name: string; note: string; bullets: string[] }>
     planCta: string
-    siteTitle: string
-    siteLede: string
-    sitePlans: Record<SitePlanId, { name: string; note: string }>
-    bundleNote: string
-    /** Sites are not launched yet — shown as a coming-soon panel. */
-    soonBadge: string
-    siteComingSoon: string
   }
   referral: {
     label: string
@@ -95,9 +85,7 @@ const uk: LandingCopy = {
   nav: {
     features: 'Можливості',
     galleries: 'Галереї',
-    sites: 'Сайти',
     pricing: 'Тарифи',
-    themes: 'Теми',
     blog: 'Блог',
     signIn: 'Увійти',
     ctaShort: 'Почати безкоштовно',
@@ -115,18 +103,16 @@ const uk: LandingCopy = {
     ctaNote: '3 ГБ безкоштовно, кожна галерея відкрита 30 днів. Без картки.',
     statNumber: '30 000',
     statText: 'фотографій передано клієнтам через галереї проЯв',
-    slotPay: 'Оплатити фотографу',
     mockName: 'Олена Романюк',
     mockTitle: 'Весільні історії',
   },
   strip: { label: 'Роботи фотографів' },
   products: {
-    label: 'Галереї · бронювання · один кабінет',
+    label: 'Клієнтські галереї',
     titleBefore: 'Клієнтська галерея для фотографа — ',
     titleAccent: 'під вашим брендом',
     lede:
-      'Усе починається з галерей — саме там фотограф щотижня зустрічається з клієнтом. А якщо хочете, щоб клієнт сам обирав час зйомки й одразу платив, — бронювання теж уже працює.',
-    soon: 'Скоро',
+      'Усе починається з галерей — саме там фотограф щотижня зустрічається з клієнтом.',
     items: [
       {
         no: '01 — Галереї',
@@ -134,13 +120,6 @@ const uk: LandingCopy = {
         text: 'Завантажуєте фотографії — клієнт отримує красиве посилання й качає сам, без Google Drive і питань «як завантажити». Обране, пароль, термін дії, архів, статистика.',
         tagStrong: 'Оригінали без стискання.',
         tagRest: ' Файли — як зняли',
-      },
-      {
-        no: '02 — Бронювання',
-        title: 'Клієнт сам обирає час',
-        text: 'І одразу оплачує — Monobank, WayForPay, банка чи реквізити. Двоє не заброюють один слот, неоплачені броні звільняються самі.',
-        tagStrong: 'Гроші напряму вам.',
-        tagRest: ' Ми не торкаємось платежів',
       },
     ],
   },
@@ -156,7 +135,7 @@ const uk: LandingCopy = {
       galleryPhoto: 'Галерея',
       protection: { label: 'Захист', text: 'Пароль і термін дії на кожну галерею' },
       archive: { label: 'Архів', text: 'Все однією кнопкою — zip збирається без черг і очікувань' },
-      payments: { label: 'Оплати', text: 'Напряму на вашу картку. Завжди.' },
+      brand: { label: 'Ваш бренд', text: 'Ваше лого в галереї, нашого підпису немає — з Базового' },
       stats: { label: 'Статистика', number: '247', text: 'переглядів галереї цього тижня' },
       themes: {
         label: 'Дизайн галереї',
@@ -164,12 +143,12 @@ const uk: LandingCopy = {
         chips: ['Мозаїка', 'Колаж', 'Едіторіал', 'Квадрати', 'Портрет 3:4'],
       },
       previewPhoto: 'Превʼю без втрат швидкості',
-      autoRelease: { label: 'Бронювання', text: 'Неоплачений слот звільняється сам за кілька годин' },
+      importZip: { label: 'Перехід', text: 'Галереї з Pixieset чи Pic-Time — імпортом zip-архіву' },
       video: {
         label: 'Великі відео',
         text: 'Завантаження частинами: обрив мережі на 95% коштує секунд, а не години',
       },
-      email: { label: 'Пошта', text: 'Лист про нову бронь — одразу, з контактами клієнта' },
+      language: { label: 'Українською', text: 'Інтерфейс для вас і клієнта — українською, тарифи в гривні' },
     },
   },
   principles: {
@@ -182,16 +161,16 @@ const uk: LandingCopy = {
         text: 'З першого платного тарифу в галереях немає жодної згадки про нас. Клієнт бачить лише фотографа.',
       },
       {
-        title: 'Гроші — напряму',
-        text: 'Оплати за зйомки йдуть на ваш еквайринг чи картку. Платформа не тримає ваші гроші ні секунди.',
+        title: 'Клієнту — без реєстрації',
+        text: 'Клієнт відкриває галерею за посиланням, обирає фото сердечками й завантажує оригінали без жодного акаунта.',
       },
       {
         title: 'Оригінали недоторканні',
         text: 'Файли зберігаються байт у байт. Клієнт переглядає швидкі превʼю, а завантажує повну якість.',
       },
       {
-        title: 'Оплата = слово банку',
-        text: 'Статус «оплачено» ставиться після перевірки в банку — ніколи зі слів клієнта чи неперевіреного вебхука.',
+        title: 'Медіа — напряму',
+        text: 'Фото й відео йдуть зі сховища просто в браузер клієнта, а не через наш сервер, — тому великі галереї й zip не чекають у черзі.',
       },
     ],
   },
@@ -231,18 +210,6 @@ const uk: LandingCopy = {
       },
     },
     planCta: 'Обрати',
-    siteTitle: 'Сайти для фотографів',
-    siteLede:
-      'Персональний сайт з власним доменом, SSL і SEO-налаштуваннями. Пробний період — 7 днів безкоштовно.',
-    sitePlans: {
-      site_trial: { name: 'Пробний', note: '1 сайт на 7 днів' },
-      site_basic: { name: 'Базовий', note: '1 сайт · власний домен · SSL · SEO' },
-      site_plus: { name: 'Плюс', note: '2+ сайти · мультимовність · все те саме' },
-    },
-    bundleNote: 'Бандл «Галерея + Сайт» — мінус 15% на сайт, коли активні обидві підписки.',
-    soonBadge: 'Скоро',
-    siteComingSoon:
-      'Конструктор сайтів для фотографів зараз у розробці — запустимо найближчим часом. А поки що вся увага на галереях: саме з них починається робота з клієнтом. Хочете дізнатися першими про запуск — залишіть свою пошту, натиснувши «Почати безкоштовно».',
   },
   referral: {
     label: 'Реферальна програма',
@@ -262,10 +229,6 @@ const uk: LandingCopy = {
       {
         q: 'Чи бачать клієнти, що галерея зроблена на проЯв?',
         a: "На безкоштовному тарифі внизу галереї стоїть маленький підпис «Створено на проЯв». Уже з Базового його немає: на сторінках — лише ваше ім'я, ваш логотип і ваші фотографії.",
-      },
-      {
-        q: 'Через кого проходять гроші за зйомки?',
-        a: 'Повз нас. Рахунок створюється на вашому еквайрингу Monobank чи WayForPay, ручні способи — це ваша банка чи картка. Ми лише показуємо клієнту кнопку і звіряємо статус оплати з банком.',
       },
       {
         q: 'Що станеться з файлами, якщо я скасую підписку?',
@@ -292,7 +255,7 @@ const uk: LandingCopy = {
 }
 
 const en: LandingCopy = {
-  nav: { features: 'Features', galleries: 'Galleries', sites: 'Sites', pricing: 'Pricing', themes: 'Themes', blog: 'Blog', signIn: 'Sign in', ctaShort: 'Start for free', dashboard: 'Dashboard' },
+  nav: { features: 'Features', galleries: 'Galleries', pricing: 'Pricing', blog: 'Blog', signIn: 'Sign in', ctaShort: 'Start for free', dashboard: 'Dashboard' },
   hero: {
     chips: ['Weddings', 'Families', 'Portraits', 'Studios'],
     titleBefore: 'Everything that happens ',
@@ -305,18 +268,16 @@ const en: LandingCopy = {
     ctaNote: '3 GB free, each gallery stays open 30 days. No card.',
     statNumber: '30 000',
     statText: 'photos delivered to clients through proiav galleries',
-    slotPay: 'Pay the photographer',
     mockName: 'Olena Romaniuk',
     mockTitle: 'Wedding stories',
   },
   strip: { label: 'Photographers’ work' },
   products: {
-    label: 'Galleries · booking · one dashboard',
+    label: 'Client galleries',
     titleBefore: 'A client gallery for photographers — ',
     titleAccent: 'under your brand',
     lede:
-      'It all starts with galleries — that is where a photographer meets clients every week. And if you want clients to pick a time and pay right away, booking already works too.',
-    soon: 'Soon',
+      'It all starts with galleries — that is where a photographer meets clients every week.',
     items: [
       {
         no: '01 — Galleries',
@@ -324,13 +285,6 @@ const en: LandingCopy = {
         text: 'Upload the photos — the client gets a beautiful link and downloads on their own, no Google Drive and no "how do I download this?". Favorites, password, expiry, zip, stats.',
         tagStrong: 'Originals uncompressed.',
         tagRest: ' Files exactly as shot',
-      },
-      {
-        no: '02 — Booking',
-        title: 'Clients pick their own time',
-        text: 'And pay right away — Monobank, WayForPay, a jar or requisites. No double-booking, unpaid holds release themselves.',
-        tagStrong: 'Money goes straight to you.',
-        tagRest: ' We never touch payments',
       },
     ],
   },
@@ -346,7 +300,7 @@ const en: LandingCopy = {
       galleryPhoto: 'Gallery',
       protection: { label: 'Protection', text: 'Password and expiry on every gallery' },
       archive: { label: 'Archive', text: 'Everything in one click — the zip builds with no queues' },
-      payments: { label: 'Payments', text: 'Straight to your card. Always.' },
+      brand: { label: 'Your brand', text: 'Your logo in the gallery and no badge of ours — from Basic' },
       stats: { label: 'Stats', number: '247', text: 'gallery views this week' },
       themes: {
         label: 'Gallery design',
@@ -354,12 +308,12 @@ const en: LandingCopy = {
         chips: ['Masonry', 'Collage', 'Editorial', 'Squares', 'Portrait 3:4'],
       },
       previewPhoto: 'Previews with zero speed loss',
-      autoRelease: { label: 'Booking', text: 'An unpaid slot frees itself after a few hours' },
+      importZip: { label: 'Switching', text: 'Galleries from Pixieset or Pic-Time — import the zip' },
       video: {
         label: 'Large videos',
         text: 'Chunked uploads: a network drop at 95% costs seconds, not hours',
       },
-      email: { label: 'Email', text: 'A new-booking email arrives instantly with client contacts' },
+      language: { label: 'In Ukrainian', text: 'Ukrainian for you and your client, prices in hryvnia' },
     },
   },
   principles: {
@@ -372,16 +326,16 @@ const en: LandingCopy = {
         text: 'From the first paid tier, galleries never mention us. The client sees only the photographer.',
       },
       {
-        title: 'Money goes direct',
-        text: 'Shoot payments land on your acquiring or card. The platform never holds your money for a second.',
+        title: 'No sign-up for clients',
+        text: 'Clients open the gallery from a link, heart their picks and download originals without any account.',
       },
       {
         title: 'Originals are untouchable',
         text: 'Files are stored byte for byte. Clients browse fast previews and download full quality.',
       },
       {
-        title: 'Payment = the bank’s word',
-        text: 'The “paid” status is set after verifying with the bank — never from the client’s words or an unverified webhook.',
+        title: 'Media goes direct',
+        text: 'Photos and videos travel from storage straight to the client’s browser, not through our server — so big galleries and zips never wait in a queue.',
       },
     ],
   },
@@ -421,17 +375,6 @@ const en: LandingCopy = {
       },
     },
     planCta: 'Choose',
-    siteTitle: 'Photographer sites',
-    siteLede: 'A personal site with a custom domain, SSL and SEO. A 7-day free trial.',
-    sitePlans: {
-      site_trial: { name: 'Trial', note: '1 site for 7 days' },
-      site_basic: { name: 'Basic', note: '1 site · custom domain · SSL · SEO' },
-      site_plus: { name: 'Plus', note: '2+ sites · multilingual · all the same' },
-    },
-    bundleNote: 'Gallery + Site bundle — 15% off the site while both subscriptions are active.',
-    soonBadge: 'Soon',
-    siteComingSoon:
-      'The photographer site builder is under active development — launching soon. For now the focus is on galleries: that’s where client work begins. Want to hear about the launch first? Leave your email via “Start for free”.',
   },
   referral: {
     label: 'Referral program',
@@ -451,10 +394,6 @@ const en: LandingCopy = {
       {
         q: 'Do clients see the gallery is made on proiav?',
         a: 'On the free tier a small “Made with proiav” note sits at the bottom of the gallery. From Basic up it is gone: pages carry only your name, your logo and your photos.',
-      },
-      {
-        q: 'Who do shoot payments go through?',
-        a: 'Past us. Invoices are created on your own Monobank or WayForPay merchant; manual methods are your jar or card. We only show the button and verify the status with the bank.',
       },
       {
         q: 'What happens to files if I cancel?',

@@ -39,8 +39,6 @@ UI, hryvnia pricing, free ${P.free.storageGb} GB tier.
 - Client galleries: favorites, password protection, expiry dates, one-click
   zip download, view/download stats, video support, fullscreen slideshow.
   Originals stored byte-for-byte, never recompressed.
-- Додатково: сторінка бронювання зйомки з оплатою напряму на картку
-  фотографа (Monobank еквайринг, WayForPay, банка, реквізити).
 - Реферальна програма: 10% кредитом з кожної оплати запрошеного колеги.
 
 ## Кому підходить / Who it's for

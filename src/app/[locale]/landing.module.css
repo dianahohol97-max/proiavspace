@@ -113,16 +113,6 @@
 .statNum { font-family: var(--font-brand); font-weight: 600; font-size: clamp(22px, 2.6vw, 32px); line-height: 1; }
 .statNum i { font-style: normal; color: var(--color-accent); }
 .statCard p { margin: 10px 0 0; font-size: 12px; color: var(--color-muted); line-height: 1.5; font-weight: 600; }
-.mockBooking { composes: card; width: 47%; right: 4%; bottom: 13%; z-index: 4; padding: 12px; animation-delay: -6s; }
-.slot {
-  background: var(--color-bg); border-radius: 10px; padding: 8px 11px; font-size: 10.5px; font-weight: 700;
-  display: flex; justify-content: space-between; color: var(--color-muted); margin-bottom: 6px;
-}
-.slotOn { composes: slot; background: var(--color-fg); color: #fff; }
-.pay {
-  background: var(--color-accent); color: #fff; text-align: center; border-radius: 10px;
-  padding: 9px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-}
 .themeChip { composes: card; width: 46%; left: 4%; bottom: 0; z-index: 1; padding: 14px; animation-delay: -8s; }
 .wm { text-align: center; font-family: var(--font-brand); font-weight: 500; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; }
 .hl { text-align: center; font-size: 12.5px; font-weight: 700; margin: 8px 0 10px; }
@@ -149,7 +139,9 @@
 }
 .secHead p { color: var(--color-muted); margin: 0; }
 .prodGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.5vw, 24px); margin-top: 44px; }
-.prodGridTwo { grid-template-columns: repeat(2, 1fr); }
+/* One product (galleries): the card runs full width, photos in a row of four. */
+.prodGridOne { grid-template-columns: 1fr; }
+.prodGridOne .pGal { grid-template-columns: repeat(4, 1fr); }
 .prod {
   background: #fff; border-radius: 22px; padding: 26px;
   display: flex; flex-direction: column;
@@ -170,21 +162,8 @@
 .pGal .ph:nth-child(4) { aspect-ratio: 4/5; }
 .pSite { composes: pic; padding: 16px; }
 .pSite .ph { aspect-ratio: 3/4; }
-.pBook { composes: pic; }
-.ok {
-  background: var(--color-accent); color: #fff; border-radius: 10px; text-align: center;
-  padding: 9px; font-size: 9.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
-}
-.pBook .slot { background: #fff; }
-/* Both product cards share the row height: the booking mock grows and centres
-   instead of leaving an empty block under the shorter card. */
 .prodGrid > * { display: flex; }
 .prodGrid > * > .prod { flex: 1; }
-.pBook { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.pBook > div { padding: 14px 16px; font-size: 13px; margin-bottom: 10px; border-radius: 12px; }
-.pBook > div:last-child { margin-bottom: 0; font-size: 12px; }
-.pBook .slotOn { background: var(--color-fg); }
-.slotTaken { composes: slot; background: transparent !important; color: var(--color-muted); text-decoration: line-through; opacity: .6; }
 
 /* bento */
 .bento { padding: clamp(40px, 7vw, 80px) 0 clamp(64px, 10vw, 110px); }
@@ -326,6 +305,7 @@
   .hero { grid-template-columns: 1fr; }
   .stage { max-width: 480px; margin: 0 auto; width: 100%; }
   .prodGrid, .plans { grid-template-columns: 1fr; }
+  .prodGridOne .pGal { grid-template-columns: 1fr 1fr; }
   /* Bento: on a narrow screen text wraps to more lines than a fixed 132px row
      fits, so let cards grow to their content instead of clipping. */
   .bentoGrid {
@@ -361,9 +341,6 @@
   .statCard { padding: 10px 11px; width: 44%; }
   .statNum { font-size: 17px; }
   .statCard p { font-size: 9.5px; }
-  .mockBooking { width: 52%; right: 0; padding: 8px; }
-  .mockBooking .slot, .mockBooking .slotOn { font-size: 9px; padding: 6px 8px; white-space: nowrap; }
-  .mockBooking .pay { font-size: 8.5px; padding: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

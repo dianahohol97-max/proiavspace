@@ -139,17 +139,6 @@ export default function LandingPage({ params }: { params: { locale: string } }) 
               </span>
               <p>{t.hero.statText}</p>
             </div>
-            <div className={s.mockBooking}>
-              <div className={s.slot}>
-                <span>Сб, 14:00</span>
-                <span>2 000 ₴</span>
-              </div>
-              <div className={s.slotOn}>
-                <span>Сб, 17:00</span>
-                <span>2 000 ₴</span>
-              </div>
-              <div className={s.pay}>{t.hero.slotPay}</div>
-            </div>
             <div className={s.themeChip}>
               <div className={s.wm}>{t.hero.mockName}</div>
               <div className={s.hl}>{t.hero.mockTitle}</div>
@@ -184,7 +173,7 @@ export default function LandingPage({ params }: { params: { locale: string } }) 
               <p>{t.products.lede}</p>
             </div>
           </Reveal>
-          <div className={`${s.prodGrid} ${s.prodGridTwo}`}>
+          <div className={`${s.prodGrid} ${s.prodGridOne}`}>
             <Reveal>
               <div className={s.prod}>
                 <span className={s.prodNo}>{t.products.items[0].no}</span>
@@ -199,45 +188,6 @@ export default function LandingPage({ params }: { params: { locale: string } }) 
                 <p className={s.tag}>
                   <b>{t.products.items[0].tagStrong}</b>
                   {t.products.items[0].tagRest}
-                </p>
-              </div>
-            </Reveal>
-            <Reveal>
-              <div className={s.prod}>
-                <span className={s.prodNo}>{t.products.items[1].no}</span>
-                <div className={s.pBook}>
-                  {/* A week of slots so the mock fills the card the gallery sets the height of */}
-                  <div className={s.slotTaken}>
-                    <span>Пт, 10:00 · 60 хв</span>
-                    <span>{locale === 'uk' ? 'зайнято' : 'booked'}</span>
-                  </div>
-                  <div className={s.slot}>
-                    <span>Пт, 18:00 · 60 хв</span>
-                    <span>2 000 ₴</span>
-                  </div>
-                  <div className={s.slotTaken}>
-                    <span>Сб, 11:00 · 60 хв</span>
-                    <span>{locale === 'uk' ? 'зайнято' : 'booked'}</span>
-                  </div>
-                  <div className={s.slot}>
-                    <span>Сб, 14:00 · 60 хв</span>
-                    <span>2 000 ₴</span>
-                  </div>
-                  <div className={s.slotOn}>
-                    <span>Сб, 17:00 · 60 хв</span>
-                    <span>2 000 ₴</span>
-                  </div>
-                  <div className={s.slot}>
-                    <span>Нд, 10:00 · 60 хв</span>
-                    <span>2 000 ₴</span>
-                  </div>
-                  <div className={s.ok}>✓</div>
-                </div>
-                <h3>{t.products.items[1].title}</h3>
-                <p>{t.products.items[1].text}</p>
-                <p className={s.tag}>
-                  <b>{t.products.items[1].tagStrong}</b>
-                  {t.products.items[1].tagRest}
                 </p>
               </div>
             </Reveal>
@@ -305,8 +255,8 @@ export default function LandingPage({ params }: { params: { locale: string } }) 
               <h4>{t.bento.cards.archive.text}</h4>
             </div>
             <div className={s.bHot}>
-              <span className={s.lbl}>{t.bento.cards.payments.label}</span>
-              <h4>{t.bento.cards.payments.text}</h4>
+              <span className={s.lbl}>{t.bento.cards.brand.label}</span>
+              <h4>{t.bento.cards.brand.text}</h4>
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.stats.label}</span>
@@ -330,16 +280,16 @@ export default function LandingPage({ params }: { params: { locale: string } }) 
               </div>
             </div>
             <div className={s.b}>
-              <span className={s.lbl}>{t.bento.cards.autoRelease.label}</span>
-              <h4>{t.bento.cards.autoRelease.text}</h4>
+              <span className={s.lbl}>{t.bento.cards.importZip.label}</span>
+              <h4>{t.bento.cards.importZip.text}</h4>
             </div>
             <div className={s.bWide}>
               <span className={s.lbl}>{t.bento.cards.video.label}</span>
               <h4>{t.bento.cards.video.text}</h4>
             </div>
             <div className={s.b}>
-              <span className={s.lbl}>{t.bento.cards.email.label}</span>
-              <h4>{t.bento.cards.email.text}</h4>
+              <span className={s.lbl}>{t.bento.cards.language.label}</span>
+              <h4>{t.bento.cards.language.text}</h4>
             </div>
           </div>
         </section>
