@@ -6,6 +6,8 @@ import { getDictionary } from '@/lib/i18n'
 import { isLocale } from '@/lib/i18n/config'
 import { isSiteTrialExpired, siteTrialDaysLeft } from '@/lib/plans'
 import { parseSiteContent } from '@/lib/site/content'
+import { leadFormLabelsFromDict, siteLabelsFromDict } from '@/lib/site/labels'
+import { siteCatalogValue } from '@/lib/site/themes'
 import { getStorage } from '@/lib/storage'
 import { isOwnBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -31,6 +33,8 @@ interface PortfolioRow {
   visible: boolean
   category: string | null
   caption: string | null
+  width: number | null
+  height: number | null
 }
 
 export default async function SiteEditorPage({ params }: { params: { locale: string } }) {
@@ -63,7 +67,7 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
         }>(),
       supabase
         .from('portfolio_assets')
-        .select('id, r2_key, variants, visible, category, caption')
+        .select('id, r2_key, variants, visible, category, caption, width, height')
         .eq('owner_id', user.id)
         .order('position')
         .order('created_at')
@@ -91,12 +95,14 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
       visible: row.visible,
       category: row.category,
       caption: row.caption,
+      width: row.width,
+      height: row.height,
     }))
   )
 
   const content = parseSiteContent(site?.content)
   const currentCatalogValue =
-    site?.theme === 'tysha' && site.mode === 'night' ? 'opivnich' : (site?.theme ?? 'tysha')
+    siteCatalogValue(site?.theme, site?.mode)
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? ''
   const publicUrl =
@@ -117,6 +123,19 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
     galereia: dict.site.themeGalereia,
     arkhiv: dict.site.themeArkhiv,
     prodakshn: dict.site.themeProdakshn,
+    start: dict.site.themeStart,
+    nizhnist: dict.site.themeNizhnist,
+    kontent: dict.site.themeKontent,
+    lyst: dict.site.themeLyst,
+    portret: dict.site.themePortret,
+    sviato: dict.site.themeSviato,
+    rozvorot: dict.site.themeRozvorot,
+    indeks: dict.site.themeIndeks,
+    paspartu: dict.site.themePaspartu,
+    kontakt: dict.site.themeKontakt,
+    temna: dict.site.themeTemna,
+    vydoshukach: dict.site.themeVydoshukach,
+    marshrut: dict.site.themeMarshrut,
   }
 
   return (
@@ -129,12 +148,10 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
 
       <div className="mb-6 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/5 px-5 py-4 text-sm">
         <span className="mt-0.5 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
-          {locale === 'uk' ? 'В розробці' : 'In progress'}
+          {dict.studio.inProgress}
         </span>
         <p className="text-muted">
-          {locale === 'uk'
-            ? 'Конструктор сайтів ще в розробці — можете гратися й готувати контент, але поки не радимо давати адресу сайту клієнтам. Про повноцінний запуск повідомимо. А серце сервісу зараз — клієнтські галереї.'
-            : 'The site builder is still in development — feel free to experiment and prep content, but we don’t recommend sharing the site address with clients yet. We’ll announce the full launch. For now, client galleries are the core of the service.'}
+          {dict.studio.inProgressText}
         </p>
       </div>
 
@@ -144,7 +161,7 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
         rel="noopener noreferrer"
         className="mb-6 inline-flex items-center gap-2 rounded-full border border-fg px-5 py-2 text-sm font-semibold no-underline transition-colors hover:bg-fg hover:text-bg"
       >
-        {locale === 'uk' ? 'Повне превʼю сайту ↗' : 'Full site preview ↗'}
+        {dict.studio.fullPreview}
       </a>
       {publicUrl && (
         <p className="mb-6 break-all text-sm text-muted">
@@ -177,6 +194,7 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
 
       <SiteEditor
         locale={locale}
+        studio={dict.studio}
         action={saveSite.bind(null, locale)}
         initialHandle={site?.handle ?? ''}
         initialCatalogValue={currentCatalogValue}
@@ -187,25 +205,9 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
         displayName={profile?.display_name ?? null}
         logoUrl={logoUrl}
         portfolio={portfolio}
-        siteLabels={{
-          portfolio: dict.publicSite.portfolio,
-          about: dict.publicSite.about,
-          pricing: dict.publicSite.pricing,
-          contacts: dict.publicSite.contacts,
-          book: dict.publicSite.book,
-          photos: locale === 'uk' ? 'фото' : 'photos',
-          viewSeries: locale === 'uk' ? 'Дивитись серію' : 'View series',
-          close: locale === 'uk' ? 'Закрити' : 'Close',
-        }}
-        leadFormLabels={{
-          title: dict.publicSite.leadTitle,
-          name: dict.publicSite.leadName,
-          contact: dict.publicSite.leadContact,
-          message: dict.publicSite.leadMessage,
-          send: dict.publicSite.leadSend,
-          sent: dict.publicSite.leadSent,
-          error: dict.publicSite.leadError,
-        }}
+        platformCredit={sitePlan === 'site_trial'}
+        siteLabels={siteLabelsFromDict(dict, locale)}
+        leadFormLabels={leadFormLabelsFromDict(dict)}
         labels={{
           publish: dict.site.publish,
           handleLabel: dict.site.handleLabel,
@@ -235,6 +237,49 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
           priceName: dict.site.priceName,
           priceAmount: dict.site.priceAmount,
           priceIncludes: dict.site.priceIncludes,
+          priceFeatured: dict.site.priceFeatured,
+          aboutPhoto: dict.site.aboutPhoto,
+          photoNone: dict.site.photoNone,
+          processLegend: dict.site.processLegend,
+          processHint: dict.site.processHint,
+          processTitle: dict.site.processTitle,
+          processText: dict.site.processText,
+          processAdd: dict.site.processAdd,
+          testimonialsLegend: dict.site.testimonialsLegend,
+          testimonialsHint: dict.site.testimonialsHint,
+          testimonialNames: dict.site.testimonialNames,
+          testimonialText: dict.site.testimonialText,
+          testimonialPhoto: dict.site.testimonialPhoto,
+          testimonialAdd: dict.site.testimonialAdd,
+          removeItem: dict.site.removeItem,
+          heroRole: dict.site.heroRole,
+          heroCity: dict.site.heroCity,
+          heroDirections: dict.site.heroDirections,
+          termsLegend: dict.site.termsLegend,
+          termsHint: dict.site.termsHint,
+          termsPrepayment: dict.site.termsPrepayment,
+          termsDelivery: dict.site.termsDelivery,
+          termsTravel: dict.site.termsTravel,
+          termsBring: dict.site.termsBring,
+          contactTelegram: dict.site.contactTelegram,
+          giftsLegend: dict.site.giftsLegend,
+          giftsHint: dict.site.giftsHint,
+          optGifts: dict.site.optGifts,
+          giftShow: dict.site.giftShow,
+          giftKinds: {
+            certificate: dict.site.giftKindCertificate,
+            book: dict.site.giftKindBook,
+            prints: dict.site.giftKindPrints,
+          },
+          giftTitle: dict.site.giftTitle,
+          giftText: dict.site.giftText,
+          giftPrice: dict.site.giftPrice,
+          giftPhoto: dict.site.giftPhoto,
+          momentLegend: dict.site.momentLegend,
+          momentHint: dict.site.momentHint,
+          momentText: dict.site.momentText,
+          momentPhoto: dict.site.momentPhoto,
+          photoAuto: dict.site.photoAuto,
           contactLegend: dict.site.contactLegend,
           contactEmail: dict.site.contactEmail,
           contactPhone: dict.site.contactPhone,

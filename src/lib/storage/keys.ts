@@ -26,3 +26,14 @@ export function isOwnBrandKey(userId: string, key: string | null | undefined): k
 
 /** Brand logo size cap — shared by the presign route and saveLogoKey. */
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024
+
+const BRAND_KEY = /^u\/[0-9a-f-]{36}\/brand\/[^/]+$/i
+
+/**
+ * True for any user's brand file (u/<uuid>/brand/<file>). For public pages
+ * whose RPC doesn't return the owner id: a brand logo is public by nature, so
+ * this is enough to keep gallery photos from being signed through a logo field.
+ */
+export function isBrandKey(key: string | null | undefined): key is string {
+  return typeof key === 'string' && BRAND_KEY.test(key) && hasCleanSegments(key)
+}

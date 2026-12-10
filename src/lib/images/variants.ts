@@ -10,129 +10,98 @@
  * Rule encoded here: gallery viewing NEVER serves originals. The preview cap
  * (2048px) is plenty for screens; originals are only reachable through the
  * explicit download endpoint.
+ *
+ * This is the MAIN-THREAD generator (portfolio uploads, and the fallback where
+ * a browser has no OffscreenCanvas in workers). Gallery uploads go through
+ * ./renditionPool.ts, which runs the same rules (./renditionCore.ts) in a Web
+ * Worker so a big PNG never freezes the tab.
  */
 
-export type RenditionName = 'preview' | 'thumb' | 'mobile'
+import {
+  looksLikeHeic,
+  needsRendition,
+  pendingOrientation,
+  renderFromBitmap,
+  type GeneratedRenditions,
+  type RenderCanvas,
+  type SourceHints,
+} from './renditionCore'
 
-export interface GeneratedVariant {
-  name: RenditionName
-  blob: Blob
-  /** 'image/jpeg', or 'image/webp' for the mobile rendition where supported. */
-  contentType: 'image/jpeg' | 'image/webp'
+export type {
+  GeneratedRenditions,
+  GeneratedVariant,
+  RenditionName,
+  SourceHints,
+} from './renditionCore'
+export { isWebDisplayable, looksLikeHeic, orientationTransform } from './renditionCore'
+
+function makeCanvas(width: number, height: number): RenderCanvas {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  return canvas
 }
 
-/** Renditions + the (orientation-corrected) pixel size from the same decode. */
-export interface GeneratedRenditions {
-  variants: GeneratedVariant[]
-  width?: number
-  height?: number
+function encode(canvas: RenderCanvas, type: string, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => (canvas as HTMLCanvasElement).toBlob(resolve, type, quality))
 }
 
-interface Target {
-  name: RenditionName
-  maxDim: number
-  quality: number
-  webp?: boolean
-  /** Carries the watermark (the renditions clients browse). */
-  watermark?: boolean
+interface Decoded {
+  bitmap: ImageBitmap
+  /** Orientation the browser did NOT apply and we must (1 = none). */
+  pending: number
 }
-
-const TARGETS: Target[] = [
-  { name: 'preview', maxDim: 2048, quality: 0.85, watermark: true },
-  { name: 'thumb', maxDim: 512, quality: 0.8 },
-]
 
 /**
- * Light grid tile for phones (docs/MOBILE_PREVIEWS.md): ~80–180 KB instead of
- * the 0.4–1 MB preview. Only gallery uploads ask for it; the lightbox keeps
- * using `preview`.
+ * Decodes the photo. Orientation: see pendingOrientation (renditionCore).
+ *
+ * HEIC: Safari decodes it natively; elsewhere libheif is loaded on demand from
+ * heic-to (LGPL-3.0) — kept an unmodified, separately loaded module
+ * (dynamic import, its own chunk; see docs/THIRD_PARTY_NOTICES.md). libheif
+ * applies the HEIF rotation (irot) itself. The rendition Web Worker can't use
+ * it, so a HEIC the worker can't decode comes back here (renditionPool.ts).
  */
-const MOBILE_TARGET: Target = { name: 'mobile', maxDim: 1080, quality: 0.8, webp: true, watermark: true }
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
-}
-
-/**
- * WebP where the browser can encode it. Some Safari versions can't and quietly
- * hand back a PNG instead — then the tile is a JPEG of the same size.
- */
-async function encode(
-  canvas: HTMLCanvasElement,
-  target: Target
-): Promise<{ blob: Blob; contentType: 'image/jpeg' | 'image/webp' } | null> {
-  if (target.webp) {
-    const webp = await canvasToBlob(canvas, 'image/webp', target.quality)
-    if (webp && webp.type === 'image/webp') return { blob: webp, contentType: 'image/webp' }
+async function decodeUpright(file: File, hints: SourceHints): Promise<Decoded | null> {
+  let bitmap: ImageBitmap | null = null
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  } catch {
+    bitmap = null
   }
-  const jpeg = await canvasToBlob(canvas, 'image/jpeg', target.quality)
-  return jpeg ? { blob: jpeg, contentType: 'image/jpeg' } : null
-}
-
-/**
- * Optional watermark: the photographer's name stamped bottom-right on the
- * renditions clients browse (preview and the mobile grid tile) only. Originals and downloads stay untouched — the
- * watermark exists exactly where clients browse, not where they buy.
- */
-function stampWatermark(
-  context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  text: string
-) {
-  const size = Math.max(Math.round(width / 36), 14)
-  context.font = `600 ${size}px -apple-system, "Segoe UI", sans-serif`
-  context.textAlign = 'right'
-  context.textBaseline = 'bottom'
-  context.shadowColor = 'rgba(0,0,0,.45)'
-  context.shadowBlur = size / 3
-  context.fillStyle = 'rgba(255,255,255,.6)'
-  context.fillText(text, width - size, height - size)
+  if (!bitmap) {
+    const head = new Uint8Array(await file.slice(0, 16).arrayBuffer().catch(() => new ArrayBuffer(0)))
+    if (!looksLikeHeic(file.type, file.name, head)) return null
+    try {
+      const { heicTo } = await import('heic-to/next')
+      bitmap = await heicTo({ blob: file, type: 'bitmap', options: { imageOrientation: 'from-image' } })
+    } catch {
+      return null
+    }
+    return { bitmap, pending: 1 }
+  }
+  return { bitmap, pending: pendingOrientation(bitmap, hints) }
 }
 
 export async function generateImageVariants(
   file: File,
   watermarkText?: string,
-  options: { mobile?: boolean } = {}
+  options: { mobile?: boolean; hints?: SourceHints } = {}
 ): Promise<GeneratedRenditions> {
-  if (!file.type.startsWith('image/')) return { variants: [] }
+  const heic = looksLikeHeic(file.type, file.name)
+  if (!file.type.startsWith('image/') && !heic) return { variants: [] }
 
-  let bitmap: ImageBitmap
+  const decoded = await decodeUpright(file, options.hints ?? {})
+  // Unsupported format — the viewer falls back to the original.
+  if (!decoded) return { variants: [] }
+  const { bitmap, pending } = decoded
+
   try {
-    // 'from-image' bakes EXIF orientation in, so variants are always upright.
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
-  } catch {
-    // Unsupported format (e.g. some HEICs) — viewer falls back to the original.
-    return { variants: [] }
-  }
-
-  const size = { width: bitmap.width, height: bitmap.height }
-  const variants: GeneratedVariant[] = []
-  try {
-    const targets = options.mobile ? [...TARGETS, MOBILE_TARGET] : TARGETS
-    for (const target of targets) {
-      const scale = target.maxDim / Math.max(bitmap.width, bitmap.height)
-      // A watermarked preview must exist even for small originals, otherwise
-      // the viewer would fall back to the clean original.
-      const mustRender = target.name === 'preview' && !!watermarkText
-      if (scale >= 1 && !mustRender) continue
-
-      const effective = Math.min(scale, 1)
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(bitmap.width * effective)
-      canvas.height = Math.round(bitmap.height * effective)
-      const context = canvas.getContext('2d')
-      if (!context) continue
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-      if (target.watermark && watermarkText) {
-        stampWatermark(context, canvas.width, canvas.height, watermarkText)
-      }
-
-      const encoded = await encode(canvas, target)
-      if (encoded) variants.push({ name: target.name, ...encoded })
-    }
+    return await renderFromBitmap(bitmap, makeCanvas, encode, watermarkText, {
+      mobile: options.mobile,
+      orientation: pending,
+      needsRendition: needsRendition(file.type, file.name),
+    })
   } finally {
     bitmap.close()
   }
-  return { variants, ...size }
 }

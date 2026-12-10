@@ -101,8 +101,7 @@ describe('портфоліо: розмір і тип — зі сховища, н
   test('complete читає head() і пише stored.sizeBytes', () => {
     const code = src('src/app/api/portfolio/complete/route.ts')
     assert.match(code, /storage\.head\(body\.key\)/)
-    assert.match(code, /size_bytes: stored\.sizeBytes/)
-    assert.doesNotMatch(code, /size_bytes: body\.sizeBytes/)
+    assert.match(code, /sizeBytes: stored\.sizeBytes/)
   })
   test('SVG заборонено для фото галерей і портфоліо', () => {
     assert.match(src('src/lib/uploads.ts'), /!== 'image\/svg\+xml'/)

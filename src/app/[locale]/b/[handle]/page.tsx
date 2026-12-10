@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { getDictionary } from '@/lib/i18n'
 import { isLocale } from '@/lib/i18n/config'
 import { getStorage } from '@/lib/storage'
+import { isBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { BookingWidget, type PublicSlot } from '@/components/BookingWidget'
 import { LangPicker } from '@/components/LangPicker'
@@ -54,7 +55,7 @@ export default async function PublicBookingPage({
   }
 
   const slots = (slotsData as PublicSlot[] | null) ?? []
-  const logoUrl = profile.logo_key
+  const logoUrl = isBrandKey(profile.logo_key)
     ? await getStorage().getSignedReadUrl(profile.logo_key, { expiresInSeconds: 60 * 60 })
     : null
 
