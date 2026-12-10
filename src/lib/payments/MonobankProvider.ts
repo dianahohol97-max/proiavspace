@@ -22,6 +22,9 @@ const API_BASE = 'https://api.monobank.ua/api/merchant'
  * of the raw body, verified against the merchant public key from
  * GET /merchant/pubkey. Anything unverifiable is dropped.
  */
+/** When the merchant public key was last refetched after a signature mismatch. */
+let lastKeyRefetchAt = 0
+
 export class MonobankProvider implements RecurringChargeProvider {
   readonly name = 'monobank'
   readonly recurring = false
@@ -103,7 +106,10 @@ export class MonobankProvider implements RecurringChargeProvider {
       }
     }
     let verified = this.verifySignature(rawBody, signature, pem)
-    if (!verified) {
+    // Refetch at most once a minute: forged requests must not turn into a
+    // stream of outbound calls to monobank.
+    if (!verified && Date.now() - lastKeyRefetchAt > 60_000) {
+      lastKeyRefetchAt = Date.now()
       try {
         pem = this.publicKeyPem = await this.fetchPublicKey()
       } catch {

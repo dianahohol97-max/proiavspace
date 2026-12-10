@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { waitUntil } from '@vercel/functions'
-import { galleryAssetsClient, isGalleryUnlocked } from '@/lib/gallery-access'
+import { galleryAssetsClient, isGalleryUnlocked, selectionsClient } from '@/lib/gallery-access'
 import { getDictionary } from '@/lib/i18n'
 import { isLocale } from '@/lib/i18n/config'
 import { effectiveGalleryPlan } from '@/lib/plans'
@@ -157,8 +157,9 @@ export default async function PublicGalleryPage({
     supabase.rpc('get_gallery_branding', { gallery_slug: gallery.slug }),
     // Token-scoped RPC — the selections table is no longer readable directly
     // by the anon key, so this can only ever return this client's own picks.
+    // Called with the service role (0073): only after the unlock check above.
     clientToken
-      ? supabase.rpc('list_selections', { p_gallery: gallery.id, p_token: clientToken })
+      ? selectionsClient(supabase).rpc('list_selections', { p_gallery: gallery.id, p_token: clientToken })
       : Promise.resolve({ data: null }),
   ])
   const initialFavorites = ((selections ?? []) as { asset_id: string; kind: string }[])

@@ -1,9 +1,18 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { monoCreateInvoice } from '@/lib/booking/monobank'
 import { wfpCreateInvoice } from '@/lib/booking/wayforpay'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
+
+/** Constant-time comparison, so the token can't be guessed byte by byte. */
+function sameToken(stored: unknown, given: string): boolean {
+  if (typeof stored !== 'string' || !stored) return false
+  const a = Buffer.from(stored)
+  const b = Buffer.from(given)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
 
 interface PayBody {
   slotId: string
@@ -45,7 +54,7 @@ export async function POST(request: NextRequest) {
     .select('id, owner_id, status, booking_token, starts_at, price_uah')
     .eq('id', body.slotId)
     .single()
-  if (!slot || slot.booking_token !== body.bookingToken || slot.status !== 'booked') {
+  if (!slot || !sameToken(slot.booking_token, body.bookingToken) || slot.status !== 'booked') {
     return NextResponse.json({ error: 'not_payable' }, { status: 403 })
   }
   if (Number(slot.price_uah) <= 0) {

@@ -30,6 +30,31 @@ const nextConfig = {
     out.push({ source: `/:locale(${locales})/themes/:value`, destination: '/:locale/gallery-demo', permanent: false })
     return out
   },
+  // Security headers. Public galleries (/g) and photographer sites (/s) may be
+  // embedded on photographers' own websites, so framing is denied only for the
+  // signed-in app (dashboard, login, auth). A full Content-Security-Policy is
+  // not enforced yet: storage (R2/B2), Sentry, payment and Google hosts need a
+  // report-only phase first.
+  async headers() {
+    const base = [
+      { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+    ]
+    const noFraming = [
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+    ]
+    const locales = 'uk|en|pl|de|es|fr|it|ro|pt'
+    return [
+      { source: '/:path*', headers: base },
+      { source: `/:locale(${locales})/dashboard`, headers: noFraming },
+      { source: `/:locale(${locales})/dashboard/:path*`, headers: noFraming },
+      { source: `/:locale(${locales})/login`, headers: noFraming },
+      { source: '/auth/:path*', headers: noFraming },
+    ]
+  },
   async rewrites() {
     return {
       beforeFiles: [

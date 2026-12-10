@@ -47,3 +47,14 @@ drop trigger if exists sites_domain_status_guard on public.sites;
 create trigger sites_domain_status_guard
   before insert or update on public.sites
   for each row execute function public.sites_domain_status_guard();
+
+-- 4. Client selections. set_selection / list_selections checked only that the
+--    gallery is published, not that a password gallery was unlocked, and were
+--    executable by anon — so picks could be made (and read) in a password
+--    gallery without the password. The app now calls them with the service
+--    role, only after its unlock-cookie check (api/galleries/[slug]/selections,
+--    g/[slug] page).
+revoke execute on function public.set_selection(text, uuid, text, boolean, text) from anon, authenticated;
+revoke execute on function public.list_selections(uuid, text) from anon, authenticated;
+grant execute on function public.set_selection(text, uuid, text, boolean, text) to service_role;
+grant execute on function public.list_selections(uuid, text) to service_role;
