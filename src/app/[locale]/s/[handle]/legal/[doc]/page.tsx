@@ -6,7 +6,7 @@ import { getDictionary } from '@/lib/i18n'
 import { renderClientPolicy, type PolicyDoc } from '@/lib/legal/clientPolicies'
 import { localizedSiteContent, parseSiteContent } from '@/lib/site/content'
 import { isThemeId } from '@/lib/site/themes'
-import { siteCssVars } from '@/lib/site/themes'
+import { resolveSiteTheme, siteCssVars } from '@/lib/site/themes'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -68,7 +68,9 @@ export default async function ClientPolicyPage({
     locale: params.locale,
   })
   const { pages } = await getDictionary(params.locale)
-  const vars = siteCssVars(site.theme, site.mode === 'night' ? 'night' : 'light')
+  // Removed themes render as their replacement, the same as the site itself.
+  const resolved = resolveSiteTheme(site.theme, site.mode === 'night' ? 'night' : 'light')
+  const vars = siteCssVars(resolved.theme, resolved.mode)
 
   return (
     <main

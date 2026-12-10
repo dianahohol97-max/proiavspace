@@ -1,3 +1,4 @@
+import { reportServerError } from '@/lib/sentry/server'
 import { NextResponse, type NextRequest } from 'next/server'
 import {
   closingDeadline,
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
   const horizon = new Date(now.getTime() + EXPIRING_WITHIN_DAYS * 24 * 60 * 60 * 1000).toISOString()
   for (let i = 0; i < owners.length; i += 200) {
     const chunk = owners.slice(i, i + 200)
-    const [{ data: galleries }, { data: profiles }] = await Promise.all([
+    const [{ data: galleries, error: galleriesError }, { data: profiles, error: profilesError }] = await Promise.all([
       admin
         .from('galleries')
         .select('id, owner_id, title, expires_at, free_expires_at, free_expired_at')
@@ -59,6 +60,9 @@ export async function GET(request: NextRequest) {
         .in('user_id', chunk)
         .returns<StorageProfile[]>(),
     ])
+    // A failing query must not look like «nothing to send».
+    if (galleriesError) reportServerError(galleriesError, { area: 'push.reminders.galleries' })
+    if (profilesError) reportServerError(profilesError, { area: 'push.reminders.profiles' })
     for (const gallery of galleries ?? []) {
       const closesAt = closingDeadline(gallery, now)
       if (!closesAt) continue

@@ -128,6 +128,14 @@ describe('План експорту', () => {
   const outcomes = (map: Record<string, Partial<ReturnType<typeof outcomeOf>>>) =>
     new Map(Object.entries(map).map(([k, o]) => [k, { reject: false, autoReject: false, best: false, seriesId: null, rating: null, label: null, pick: null, ...o }]))
 
+  test('DNG пропускається: Lightroom читає оцінку з самого DNG, а не з .xmp поруч', () => {
+    const s = newSession('t', 'shoot', [item('A.CR3'), item('E.dng')], false)
+    for (const it of s.items) s.analysis[it.id] = { sharpness: 1, globalSharpness: 1, hash: '0000000000000000' }
+    const plan = planExport(s, outcomes({ 'A.CR3': { rating: 3 }, 'E.dng': { rating: 3 } }), new Map())
+    assert.deepEqual(plan.sidecars.map((x) => x.path), ['A.xmp'])
+    assert.equal(plan.skippedDng, 1)
+  })
+
   test('лише RAW, лише де є що писати; JPEG — ні; наявний sidecar оновлюється', () => {
     const s = session()
     const o = outcomes({ 'A.CR3': { reject: true, rating: -1, label: 'Red', pick: -1 }, 'B.CR3': { best: true, rating: 3 }, 'D.JPG': { reject: true, rating: -1 } })

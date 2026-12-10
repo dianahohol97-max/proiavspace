@@ -187,6 +187,17 @@ describe('відправка (notifyOwner)', () => {
     assert.equal(delivered.size, 0)
   })
 
+  test('«відкрили вперше» без підписок однаково позначається — пізніше не прийде хибне «вперше»', async () => {
+    const { store, subs, delivered } = memoryStore({ subs: [] })
+    const { sender, sent } = fakeSender()
+    const input = { ownerId: 'o', kind: 'first_view' as const, dedupeKey: 'gallery:g1', ...message }
+    assert.deepEqual(await notifyOwner(input, { vapid, store, sender }), { status: 'skipped', reason: 'no_subscriptions' })
+    assert.equal(delivered.size, 1, 'перший перегляд записано в журнал')
+    subs.push(sub('a')) // фотограф підписався пізніше
+    assert.deepEqual(await notifyOwner(input, { vapid, store, sender }), { status: 'skipped', reason: 'duplicate' })
+    assert.equal(sent.length, 0)
+  })
+
   test('збій бази не ламає того, хто викликав', async () => {
     const { store } = memoryStore({ subs: [sub('a')] })
     store.subscriptions = async () => {

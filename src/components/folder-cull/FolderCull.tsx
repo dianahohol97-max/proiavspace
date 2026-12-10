@@ -66,6 +66,19 @@ export function FolderCull({ locale, opfsFolder }: { locale: string; opfsFolder?
   const [zoom, setZoom] = useState(false)
   const [seriesOpen, setSeriesOpen] = useState<string | null>(null)
   const [thumbs, setThumbs] = useState<Map<string, string>>(new Map())
+  // Every thumbnail object URL ever made, so they can be freed: a new folder
+  // (session) or leaving the page releases them (≈25 KB each, thousands per folder).
+  const objectUrls = useRef<Set<string>>(new Set())
+  const thumbUrl = (blob: Blob) => {
+    const url = URL.createObjectURL(blob)
+    objectUrls.current.add(url)
+    return url
+  }
+  const freeThumbUrls = () => {
+    for (const url of objectUrls.current) URL.revokeObjectURL(url)
+    objectUrls.current.clear()
+  }
+  useEffect(() => freeThumbUrls, [])
   const [canRun, setCanRun] = useState(true)
   const [fsApi, setFsApi] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -116,14 +129,16 @@ export function FolderCull({ locale, opfsFolder }: { locale: string; opfsFolder?
       setFocus(0)
       setNotice(null)
       setProgress(null)
-      // Thumbnails of already analysed photos, from IndexedDB.
+      // Thumbnails of already analysed photos, from IndexedDB. The previous
+      // folder's URLs are no longer shown: free them first.
+      freeThumbUrls()
       const map = new Map<string, string>()
       await Promise.all(
         merged.items
           .filter((it) => merged.analysis[it.id])
           .map(async (it) => {
             const blob = await loadThumb(id, it.id)
-            if (blob) map.set(it.id, URL.createObjectURL(blob))
+            if (blob) map.set(it.id, thumbUrl(blob))
           })
       )
       setThumbs(map)
@@ -206,7 +221,7 @@ export function FolderCull({ locale, opfsFolder }: { locale: string; opfsFolder?
           if (r.analysis) p.analysis = { ...p.analysis, [itemId]: r.analysis }
           if (r.error && !r.meta) p.meta = { ...p.meta, [itemId]: { format: '', preview: null, full: null, orientation: 1, takenAt: null, width: 0, height: 0, error: r.error } }
           if (r.thumb) {
-            thumbBuf.current.set(itemId, URL.createObjectURL(r.thumb))
+            thumbBuf.current.set(itemId, thumbUrl(r.thumb))
             void saveThumb(id, itemId, r.thumb)
           }
         },

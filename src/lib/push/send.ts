@@ -132,7 +132,13 @@ async function notifyOwnerUnsafe(input: NotifyInput, deps: NotifyDeps): Promise<
   }
 
   const subscriptions = await store.subscriptions(input.ownerId)
-  if (subscriptions.length === 0) return { status: 'skipped', reason: 'no_subscriptions' }
+  if (subscriptions.length === 0) {
+    // «Галерею відкрили вперше» happens once: mark it as used even with no
+    // device subscribed, or a later view (after the photographer subscribes)
+    // would announce a "first" view that wasn't.
+    if (input.kind === 'first_view') await store.claim(input.ownerId, input.kind, input.dedupeKey).catch(() => false)
+    return { status: 'skipped', reason: 'no_subscriptions' }
+  }
 
   if (input.kind !== 'test' && !(await store.claim(input.ownerId, input.kind, input.dedupeKey))) {
     return { status: 'skipped', reason: 'duplicate' }

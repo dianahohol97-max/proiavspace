@@ -61,6 +61,11 @@ export interface Plan {
   unreadable: string[]
   /** RAWs where there is nothing to write (no decision, nothing to undo). */
   untouched: number
+  /**
+   * DNG files: Lightroom / ACR read DNG metadata from inside the file and
+   * ignore a .xmp next to it, so a sidecar would silently do nothing.
+   */
+  skippedDng: number
 }
 
 /**
@@ -74,9 +79,13 @@ export function planExport(
   existingNames: Map<string, string> = new Map(),
   now = new Date()
 ): Plan {
-  const plan: Plan = { sidecars: [], unreadable: [], untouched: 0 }
+  const plan: Plan = { sidecars: [], unreadable: [], untouched: 0, skippedDng: 0 }
   for (const item of session.items) {
     if (item.kind !== 'raw' || !session.analysis[item.id]) continue
+    if (/\.dng$/i.test(item.name)) {
+      plan.skippedDng++
+      continue
+    }
     const want = wanted(outcomes.get(item.id), session.settings.writePickFlag)
     const fields = fieldsFor(item.id, want, session)
     const key = sidecarKey(item)

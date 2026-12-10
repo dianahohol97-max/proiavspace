@@ -19,13 +19,33 @@ export const dynamic = 'force-dynamic'
  * already match; the page shows the rules before and after. Opening it again
  * is always safe. Docs: docs/STORAGE_CORS.md.
  */
-export async function GET() {
+async function isAdmin(): Promise<boolean> {
   const supabase = createSupabaseServerClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user || !isAdminEmail(user.email)) {
-    return new NextResponse('Not found', { status: 404 })
+  return !!user && isAdminEmail(user.email)
+}
+
+/**
+ * Opening the link only shows a button: changing bucket settings on a plain
+ * GET could be triggered by any link or <img> the admin happens to load.
+ */
+export async function GET() {
+  if (!(await isAdmin())) return new NextResponse('Not found', { status: 404 })
+  return page(
+    'Натисніть кнопку, щоб записати повний набір CORS-правил бакета (ідемпотентно: якщо правила вже актуальні, нічого не зміниться).' +
+      '<form method="post" style="margin-top:20px"><button type="submit" style="font:inherit;padding:10px 18px;border-radius:999px;border:1px solid #1c1b1a;background:#1c1b1a;color:#fff;cursor:pointer">Застосувати CORS</button></form>' +
+      section('Очікуваний набір', DESIRED_CORS_RULES)
+  )
+}
+
+export async function POST(request: Request) {
+  if (!(await isAdmin())) return new NextResponse('Not found', { status: 404 })
+  // Same-origin form only (the session cookie is SameSite=Lax as well).
+  const origin = request.headers.get('origin')
+  if (origin && origin !== new URL(request.url).origin) {
+    return new NextResponse('Forbidden', { status: 403 })
   }
 
   const region = process.env.B2_REGION
@@ -74,7 +94,7 @@ export async function GET() {
     `${headline}<br>` +
       'Завантаження (PUT, ETag для докачування частинами) — з proiav.space, www, *.vercel.app, localhost:3000; ' +
       'читання оригіналів (GET/HEAD: «Завантажити все», експорт альбомів) — з https://proiav.space і https://www.proiav.space. ' +
-      'Повторне відкриття сторінки безпечне.' +
+      'Повторне застосування безпечне.' +
       section('Було', result.before) +
       section('Стало', result.after) +
       section('Очікуваний набір', DESIRED_CORS_RULES)

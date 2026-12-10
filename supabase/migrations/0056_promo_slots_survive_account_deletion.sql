@@ -35,6 +35,8 @@ alter table public.promo_grants drop constraint if exists promo_grants_user_id_f
 alter table public.promo_grants drop constraint if exists promo_grants_pkey;
 alter table public.promo_grants alter column user_id drop not null;
 alter table public.promo_grants add constraint promo_grants_pkey primary key (id);
+-- Re-runnable: drop first (a second run would otherwise fail on the name).
+alter table public.promo_grants drop constraint if exists promo_grants_user_id_key;
 alter table public.promo_grants add constraint promo_grants_user_id_key unique (user_id);
 alter table public.promo_grants
   add constraint promo_grants_user_id_fkey foreign key (user_id)

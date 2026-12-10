@@ -66,6 +66,7 @@ export function ExportPanel({
           failed: r.failed.length ? fill(l.writeFailed, { n: r.failed.length }) : '',
           ms: ms(r.ms),
         }) + (p.unreadable.length ? ` · ${fill(l.unreadable, { n: p.unreadable.length })}` : '')
+          + (p.skippedDng ? ` · ${fill(l.skippedDng, { n: p.skippedDng })}` : '')
       )
     } finally {
       setBusy(false)

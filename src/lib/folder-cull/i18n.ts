@@ -77,6 +77,7 @@ const uk = {
   writeFailed: ', не вдалося: {n}',
   writeDenied: 'Браузер не дав дозволу на запис у папку.',
   unreadable: 'Наявні .xmp, які не схожі на XMP, не змінено: {n}',
+  skippedDng: 'DNG пропущено: {n} (Lightroom читає оцінки з самого DNG, а не з .xmp поруч)',
   zipDone: 'ZIP готовий: {n} .xmp. Розпакуйте його поверх папки зі зйомкою (з заміною).',
   jpegNote: 'JPEG/HEIC: Lightroom не читає окремі .xmp для JPEG — для них CSV і список назв.',
   howTo:
@@ -165,6 +166,7 @@ const en: FolderLabels = {
   writeFailed: ', failed: {n}',
   writeDenied: 'The browser did not allow writing into the folder.',
   unreadable: 'Existing .xmp files that are not XMP were left alone: {n}',
+  skippedDng: 'DNG skipped: {n} (Lightroom reads ratings from inside a DNG, not from a .xmp next to it)',
   zipDone: 'ZIP ready: {n} .xmp files. Unzip it over the shoot folder (replace).',
   jpegNote: 'JPEG/HEIC: Lightroom does not read separate .xmp files for JPEGs — use the CSV and the name list.',
   howTo:

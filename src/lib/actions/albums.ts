@@ -231,7 +231,8 @@ async function photosOf(supabase: ReturnType<typeof createSupabaseServerClient>,
   if (error) throw new Error(error.message)
   const picks = new Map(buildClientPicks(data ?? [], selections ?? []).map((p) => [p.assetId, p]))
   const storage = getStorage()
-  const sign = async (key: string) => {
+  const sign = async (key: string | undefined) => {
+    if (!key) return ''
     try {
       return await storage.getSignedReadUrl(key, { expiresInSeconds: PREVIEW_TTL })
     } catch {
@@ -246,7 +247,8 @@ async function photosOf(supabase: ReturnType<typeof createSupabaseServerClient>,
       .map(async (a) => {
         const v = a.variants ?? {}
         // Editor works on previews only; the original is never signed here.
-        const [thumbUrl, previewUrl] = await Promise.all([sign(v.thumb ?? v.preview ?? a.r2_key), sign(v.preview ?? v.thumb ?? a.r2_key)])
+        // No preview yet → an empty URL (placeholder), never the full original.
+        const [thumbUrl, previewUrl] = await Promise.all([sign(v.thumb ?? v.preview), sign(v.preview ?? v.thumb)])
         const takenAt = a.taken_at ? Date.parse(a.taken_at) : NaN
         const pick = picks.get(a.id)
         return {

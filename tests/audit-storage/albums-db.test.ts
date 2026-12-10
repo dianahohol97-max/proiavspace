@@ -157,7 +157,7 @@ describe('альбоми: 0065 — текст, поворот, корінець,
   const expiry = (galleryId: string) =>
     pg!.sql(`select coalesce(to_char(free_expires_at - now(), 'DD'), 'null') from public.galleries where id = '${galleryId}'`)
 
-  test('порожній альбом: службова галерея створюється без строку Free, позначка лише з RPC', { skip: skip() }, () => {
+  test('порожній альбом: службова галерея — без строку лише на платному тарифі (0074), позначка лише з RPC', { skip: skip() }, () => {
     const a = account()
     // Free account: an ordinary gallery gets 30 days.
     assert.match(expiry(a.galleryId), /^(29|30)$/)
@@ -166,12 +166,20 @@ describe('альбоми: 0065 — текст, поворот, корінець,
     const g = galleryOf(r.out)
     assert.notEqual(g, a.galleryId)
     assert.equal(pg!.sql(`select owns_gallery || '|' || (select is_published from public.galleries where id = '${g}') from public.album_projects where id = '${r.out}'`), 'true|false')
-    assert.equal(expiry(g), 'null')
+    // 0074: on Free the service gallery keeps the normal 30 days — "empty"
+    // albums are not a way to store photos forever.
+    assert.match(expiry(g), /^(29|30)$/)
     // Client gallery as the source: Free rules untouched.
     const fromGallery = create(a.userId, a.galleryId)
     assert.ok(fromGallery.ok, fromGallery.out)
     assert.equal(pg!.sql(`select owns_gallery::text from public.album_projects where id = '${fromGallery.out}'`), 'false')
     assert.match(expiry(a.galleryId), /^(29|30)$/)
+    // Paid account: the album's own unpublished gallery has no deadline.
+    const paid = account()
+    pg!.sql(`update public.profiles set plan = 'basic' where user_id = '${paid.userId}'`)
+    const pr = create(paid.userId, null)
+    assert.ok(pr.ok, pr.out)
+    assert.equal(expiry(galleryOf(pr.out)), 'null')
   })
 
   test('позначку не підробити: insert/update з клієнта і чужа галерея в RPC', { skip: skip() }, () => {
@@ -194,16 +202,27 @@ describe('альбоми: 0065 — текст, поворот, корінець,
     assert.equal(as('anon', null, `select public.album_create_project('X', ${SPEC}, null, null)`).ok, false)
   })
 
-  test('опублікувала службову галерею — звичайні 30 днів; зняла з публікації — знову без строку', { skip: skip() }, () => {
+  test('платний тариф: службова галерея без строку, серверні правила його не повертають', { skip: skip() }, () => {
     const a = account()
+    pg!.sql(`update public.profiles set plan = 'basic' where user_id = '${a.userId}'`)
     const g = galleryOf(create(a.userId, null).out)
+    assert.equal(expiry(g), 'null')
     as('authenticated', a.userId, `update public.galleries set is_published = true where id = '${g}'`)
-    assert.match(expiry(g), /^(29|30)$/)
     as('authenticated', a.userId, `update public.galleries set is_published = false where id = '${g}'`)
     assert.equal(expiry(g), 'null')
     // Server-side rules (partner period end, backfills) cannot re-arm it either.
     pg!.sql(`update public.galleries set free_expires_at = now() + interval '30 days' where id = '${g}'`)
     assert.equal(expiry(g), 'null')
+  })
+
+  test('Free: службова галерея — звичайні 30 днів, зняття з публікації їх не знімає (0074)', { skip: skip() }, () => {
+    const a = account()
+    const g = galleryOf(create(a.userId, null).out)
+    assert.match(expiry(g), /^(29|30)$/)
+    as('authenticated', a.userId, `update public.galleries set is_published = true where id = '${g}'`)
+    assert.match(expiry(g), /^(29|30)$/)
+    as('authenticated', a.userId, `update public.galleries set is_published = false where id = '${g}'`)
+    assert.match(expiry(g), /^(29|30)$/)
   })
 
   test('альбом видалено — службова галерея отримує звичайний строк', { skip: skip() }, () => {
