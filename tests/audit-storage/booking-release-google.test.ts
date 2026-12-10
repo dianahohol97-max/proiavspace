@@ -185,6 +185,18 @@ describe('крон: звільнення + видалення подій Google'
     assert.equal(google.tokenCalls, 0)
   })
 
+  test('токен календаря є, але не розшифровується (інший ключ) → id лишається, подія не губиться', async () => {
+    db.booking_settings[0].google_refresh_token = 'enc:v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA:AAAA'
+    db.booking_slots = [slot({ id: 'a-expired', google_event_id: 'evt-a' })]
+    const summary = await release(admin, { nowMs: NOW })
+    const row = db.booking_slots[0]
+    assert.equal(row.status, 'free', 'слот звільнено як і раніше')
+    assert.equal(row.google_event_id, 'evt-a', 'id події не стерто — видалимо, щойно ключ полагодять')
+    assert.equal(summary.eventsCleared, 0)
+    assert.equal(summary.eventErrors, 1)
+    assert.equal(google.tokenCalls, 0)
+  })
+
   test('нічого простроченого → жодного виклику RPC чи Google', async () => {
     db.booking_slots = [slot({ id: 'a-fresh', booked_at: hoursAgo(0.5) })]
     const summary = await release(admin, { nowMs: NOW })

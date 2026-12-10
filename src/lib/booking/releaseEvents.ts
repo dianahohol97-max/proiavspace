@@ -18,7 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { reportServerError } from '@/lib/sentry/server'
 import { parseCalendarConfig } from './calendarConfig'
 import { deleteCalendarEvent, refreshAccessToken } from './googleCalendar'
-import { readSecret } from './secrets'
+import { decryptSecret } from './secrets'
 
 /** Events cleaned per run; the rest waits for the next hour. */
 export const MAX_EVENT_CLEANUPS_PER_RUN = 200
@@ -80,9 +80,17 @@ export async function cleanupReleasedSlotEvents(admin: SupabaseClient): Promise<
   for (const ownerId of ownerIds) {
     const ownerRows = rows.filter((r) => r.owner_id === ownerId)
     const settings = settingsByOwner.get(ownerId)
-    const token = readSecret(settings?.google_refresh_token, 'google_refresh_token', (e) =>
-      reportServerError(e, { area: 'booking.secrets' })
-    )
+    let token: string | null
+    try {
+      token = decryptSecret(settings?.google_refresh_token, 'google_refresh_token')
+    } catch (error) {
+      // Stored but unreadable (wrong / rotated key): the calendar is still
+      // connected, so keep the event ids and retry next hour once the key is
+      // fixed — clearing them would leave orphan events in the calendar.
+      summary.eventErrors++
+      reportServerError(error, { area: 'booking.secrets' })
+      continue
+    }
     if (!token) {
       // Disconnected: nothing we can delete with; stop carrying the id.
       for (const row of ownerRows) {
