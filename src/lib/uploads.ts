@@ -221,6 +221,13 @@ export async function registerAsset(
     await discard()
     return gate
   }
+  // Then: the stored object must be exactly the file the browser announced. A
+  // multipart upload completed from a client-sent part list that misses a
+  // part would otherwise be saved as a silently truncated original.
+  if (input.sizeBytes > 0 && stored.sizeBytes !== input.sizeBytes) {
+    await discard()
+    return { ok: false, status: 422, error: 'size_mismatch' }
+  }
   // Variants (preview/thumb/poster) are small JPEGs made in the browser; they
   // aren't counted against the quota, so a "variant" can't be a big file.
   for (const variantKey of Object.values(input.variants ?? {})) {

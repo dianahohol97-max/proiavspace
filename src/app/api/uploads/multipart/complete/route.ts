@@ -100,8 +100,14 @@ export async function POST(request: NextRequest) {
 
   // From here the bytes are an object (counted through the asset row, or
   // discarded by registerAsset) — the reservation has done its job.
-  const result = await registerAsset(supabase, user.id, register)
-  await releaseReservation(createSupabaseAdminClient(), multipart.uploadId, user.id)
+  // Released even when registerAsset throws (e.g. a storage HEAD error):
+  // otherwise the reservation would hold the quota for 24 hours.
+  let result: Awaited<ReturnType<typeof registerAsset>>
+  try {
+    result = await registerAsset(supabase, user.id, register)
+  } finally {
+    await releaseReservation(createSupabaseAdminClient(), multipart.uploadId, user.id)
+  }
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status })
   }
