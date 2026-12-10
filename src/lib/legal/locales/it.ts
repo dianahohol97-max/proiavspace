@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /** Italian — translation of the Ukrainian (legally binding) `uk` object in ../copy.ts. */
@@ -91,7 +91,7 @@ export const it: LegalCopy = {
   },
   privacy: {
     title: 'Informativa sulla privacy',
-    updated: `Versione del ${UPDATED}`,
+    updated: `Versione del ${PRIVACY_UPDATED}`,
     intro:
       `La presente Informativa spiega quali dati personali tratta il servizio «проЯв» (${ENTITY}), per quali finalità e su quali basi. Utilizzando il Servizio, accetti la presente Informativa.`,
     sections: [
@@ -146,7 +146,19 @@ export const it: LegalCopy = {
         ],
       },
       {
-        heading: '8. Contatti',
+        heading: '8. Google Calendar',
+        paragraphs: [
+          'Collegare Google Calendar è facoltativo. Lo fa il fotografo stesso nel pannello, nella sezione «Prenotazioni». Se nessun calendario è collegato, il Servizio non riceve alcun dato da Google Calendar.',
+          'Cosa riceviamo da Google: l\'indirizzo email dell\'account collegato (per mostrare nel pannello quale account è collegato); l\'elenco dei tuoi calendari con i nomi (per scegliere quali considerare; i nomi vengono mostrati solo a te nel pannello e non vengono salvati); gli intervalli «occupato» dei calendari che scegli. Non riceviamo titoli, descrizioni, partecipanti né altri dettagli degli eventi.',
+          'Cosa scriviamo in Google: quando un cliente prenota un servizio fotografico, il Servizio crea un evento nel calendario del fotografo con data e ora, nome, telefono ed email del cliente e il prezzo (per i servizi a pagamento). Quando il fotografo libera lo slot nel pannello, il Servizio elimina quell\'evento.',
+          'Perché: affinché i clienti non vedano e non possano prenotare orari occupati nel tuo calendario, e affinché le prenotazioni compaiano nel tuo calendario.',
+          'Dove viene conservato: il token di accesso al calendario è conservato in forma crittografata nel database del Servizio; l\'email dell\'account e gli identificativi dei calendari scelti e degli eventi creati sono conservati anch\'essi lì, nelle impostazioni di prenotazione del tuo account. Gli intervalli occupati non vengono scritti nel database: il server li tiene in memoria per non più di 3 minuti. La chiave di accesso di breve durata rilasciata da Google viene tenuta in memoria dal server per non più di un\'ora.',
+          'Come scollegare: «Prenotazioni» → «Google Calendar» → «Scollega». Il Servizio revoca automaticamente il proprio accesso su Google (proiav scompare dall\'elenco delle app con accesso al tuo account), elimina il token salvato e l\'email dell\'account e non accede più al tuo calendario: non controlla gli orari occupati e non crea né elimina eventi. Se in quel momento Google non risponde, il token viene comunque eliminato da parte nostra e il Servizio non può più usarlo; puoi inoltre rimuovere l\'accesso manualmente su myaccount.google.com/permissions. Gli eventi creati in precedenza restano nel tuo calendario; puoi eliminarli tu. La scelta dei calendari viene conservata, così non devi rifarla se ricolleghi.',
+          `L'uso e il trasferimento da parte del Servizio delle informazioni ricevute dalle API di Google rispettano la Google API Services User Data Policy, inclusi i requisiti di uso limitato (Limited Use): ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Contatti',
         paragraphs: [
           `Per domande sulla privacy: ${SUPPORT_EMAIL}. Titolare del trattamento: ${ENTITY}.`,
         ],

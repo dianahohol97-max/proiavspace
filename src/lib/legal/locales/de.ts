@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /** German — translation of the Ukrainian (legally binding) edition. */
@@ -91,7 +91,7 @@ export const de: LegalCopy = {
   },
   privacy: {
     title: 'Datenschutzerklärung',
-    updated: `Fassung vom ${UPDATED}`,
+    updated: `Fassung vom ${PRIVACY_UPDATED}`,
     intro:
       `Diese Erklärung beschreibt, welche personenbezogenen Daten der Dienst „проЯв“ (${ENTITY}) verarbeitet, zu welchem Zweck und auf welcher Grundlage. Mit der Nutzung des Dienstes stimmen Sie dieser Erklärung zu.`,
     sections: [
@@ -146,7 +146,19 @@ export const de: LegalCopy = {
         ],
       },
       {
-        heading: '8. Kontakt',
+        heading: '8. Google Kalender',
+        paragraphs: [
+          'Die Verbindung mit Google Kalender ist freiwillig. Der Fotograf stellt sie selbst im Dashboard im Bereich „Buchung“ her. Ist kein Kalender verbunden, erhält der Dienst keinerlei Daten aus Google Kalender.',
+          'Was wir von Google erhalten: die E-Mail-Adresse des verbundenen Kontos (um im Dashboard anzuzeigen, welches Konto verbunden ist); die Liste Ihrer Kalender mit Namen (damit Sie auswählen können, welche berücksichtigt werden; die Namen werden nur Ihnen im Dashboard angezeigt und nicht gespeichert); die belegten Zeiträume in den von Ihnen gewählten Kalendern. Titel, Beschreibungen, Teilnehmer und andere Details von Ereignissen erhalten wir nicht.',
+          'Was wir in Google schreiben: Wenn ein Kunde ein Shooting bucht, erstellt der Dienst im Kalender des Fotografen ein Ereignis mit Datum und Uhrzeit, Name, Telefonnummer und E-Mail des Kunden sowie dem Preis (bei kostenpflichtigen Shootings). Gibt der Fotograf den Termin im Dashboard frei, löscht der Dienst dieses Ereignis.',
+          'Wozu: damit Kunden Zeiten, die in Ihrem Kalender belegt sind, weder sehen noch buchen können und Buchungen in Ihrem Kalender erscheinen.',
+          'Wo gespeichert wird: Das Zugriffstoken für den Kalender wird verschlüsselt in der Datenbank des Dienstes gespeichert; die E-Mail-Adresse des Kontos sowie die IDs der gewählten Kalender und der erstellten Ereignisse ebenfalls dort, in den Buchungseinstellungen Ihres Kontos. Belegte Zeiträume werden nicht in die Datenbank geschrieben: Der Server hält sie höchstens 3 Minuten im Speicher. Den kurzlebigen Zugriffsschlüssel, den Google ausgibt, hält der Server höchstens eine Stunde im Speicher.',
+          'So trennen Sie die Verbindung: „Buchung“ → „Google Kalender“ → „Trennen“. Der Dienst widerruft den Zugriff bei Google automatisch (proiav verschwindet aus der Liste der Apps mit Zugriff auf Ihr Konto), löscht das gespeicherte Token und die E-Mail-Adresse des Kontos und greift nicht mehr auf Ihren Kalender zu: Er prüft keine belegten Zeiten mehr und erstellt oder löscht keine Ereignisse. Antwortet Google in diesem Moment nicht, wird das Token bei uns trotzdem gelöscht und der Dienst kann es nicht mehr verwenden; den Zugriff können Sie dann zusätzlich manuell unter myaccount.google.com/permissions entfernen. Früher erstellte Ereignisse bleiben in Ihrem Kalender; Sie können sie selbst löschen. Ihre Kalenderauswahl bleibt erhalten, damit Sie bei einer erneuten Verbindung nicht neu wählen müssen.',
+          `Die Nutzung und Weitergabe von Informationen, die der Dienst über Google-APIs erhält, entspricht der Google API Services User Data Policy, einschließlich der Anforderungen an die eingeschränkte Nutzung (Limited Use): ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Kontakt',
         paragraphs: [
           `Bei Fragen zum Datenschutz: ${SUPPORT_EMAIL}. Verantwortlicher: ${ENTITY}.`,
         ],

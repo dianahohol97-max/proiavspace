@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /** Romanian — translation of the Ukrainian (legally binding) edition. */
@@ -91,7 +91,7 @@ export const ro: LegalCopy = {
   },
   privacy: {
     title: 'Politica de confidențialitate',
-    updated: `Versiunea din ${UPDATED}`,
+    updated: `Versiunea din ${PRIVACY_UPDATED}`,
     intro:
       `Prezenta Politică explică ce date cu caracter personal prelucrează serviciul „проЯв” (${ENTITY}), în ce scop și pe ce temeiuri. Folosind Serviciul, sunteți de acord cu prezenta Politică.`,
     sections: [
@@ -146,7 +146,19 @@ export const ro: LegalCopy = {
         ],
       },
       {
-        heading: '8. Contact',
+        heading: '8. Google Calendar',
+        paragraphs: [
+          'Conectarea Google Calendar este opțională. O face fotograful însuși în panou, în secțiunea „Rezervări”. Dacă niciun calendar nu este conectat, Serviciul nu primește nicio dată din Google Calendar.',
+          'Ce primim de la Google: adresa de e-mail a contului conectat (pentru a arăta în panou ce cont este conectat); lista calendarelor tale cu denumirile lor (ca să alegi pe care să le luăm în calcul; denumirile îți sunt afișate doar ție în panou și nu se salvează); intervalele „ocupat” din calendarele alese de tine. Nu primim titluri, descrieri, participanți sau alte detalii ale evenimentelor.',
+          'Ce scriem în Google: când un client rezervă o ședință, Serviciul creează în calendarul fotografului un eveniment cu data și ora, numele, telefonul și e-mailul clientului și prețul (dacă ședința este plătită). Când fotograful eliberează intervalul în panou, Serviciul șterge acel eveniment.',
+          'De ce: pentru ca clienții să nu vadă și să nu poată rezerva ore ocupate în calendarul tău, iar rezervările să apară în calendarul tău.',
+          'Unde se păstrează: tokenul de acces la calendar se păstrează criptat în baza de date a Serviciului; adresa de e-mail a contului și identificatorii calendarelor alese și ai evenimentelor create se păstrează tot acolo, în setările de rezervare ale contului tău. Intervalele ocupate nu se scriu în baza de date: serverul le ține în memorie cel mult 3 minute. Cheia de acces de scurtă durată emisă de Google este ținută în memoria serverului cel mult o oră.',
+          'Cum deconectezi: „Rezervări” → „Google Calendar” → „Deconectează”. Serviciul își revocă automat accesul la Google (proiav dispare din lista aplicațiilor cu acces la contul tău), șterge tokenul salvat și adresa de e-mail a contului și nu mai accesează calendarul tău: nu mai verifică orele ocupate și nu mai creează sau șterge evenimente. Dacă Google nu răspunde în acel moment, tokenul este oricum șters la noi și Serviciul nu îl mai poate folosi; poți elimina accesul și manual pe myaccount.google.com/permissions. Evenimentele create anterior rămân în calendarul tău; le poți șterge singur. Alegerea calendarelor se păstrează, ca să nu le alegi din nou la reconectare.',
+          `Utilizarea și transferul de către Serviciu ale informațiilor primite prin API-urile Google respectă Google API Services User Data Policy, inclusiv cerințele de utilizare limitată (Limited Use): ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Contact',
         paragraphs: [
           `Pentru întrebări privind confidențialitatea: ${SUPPORT_EMAIL}. Operator: ${ENTITY}.`,
         ],

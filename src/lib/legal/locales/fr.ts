@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /** French (France) — translated from the Ukrainian (legally binding) version. */
@@ -91,7 +91,7 @@ export const fr: LegalCopy = {
   },
   privacy: {
     title: 'Politique de confidentialité',
-    updated: `Version du ${UPDATED}`,
+    updated: `Version du ${PRIVACY_UPDATED}`,
     intro:
       `La présente Politique explique quelles données personnelles le service « проЯв » (${ENTITY}) traite, dans quel but et sur quels fondements. En utilisant le Service, vous acceptez la présente Politique.`,
     sections: [
@@ -146,7 +146,19 @@ export const fr: LegalCopy = {
         ],
       },
       {
-        heading: '8. Contact',
+        heading: '8. Google Agenda',
+        paragraphs: [
+          'La connexion de Google Agenda est facultative. C\'est le photographe qui l\'effectue dans son espace, rubrique « Réservations ». Si aucun agenda n\'est connecté, le Service ne reçoit aucune donnée de Google Agenda.',
+          'Ce que nous recevons de Google : l\'adresse e-mail du compte connecté (pour afficher dans l\'espace quel compte est connecté) ; la liste de vos agendas avec leurs noms (pour que vous choisissiez ceux à prendre en compte ; les noms ne sont affichés qu\'à vous dans l\'espace et ne sont pas conservés) ; les plages « occupé » des agendas que vous choisissez. Nous ne recevons ni les titres, ni les descriptions, ni les participants, ni aucun autre détail des événements.',
+          'Ce que nous écrivons dans Google : lorsqu\'un client réserve une séance, le Service crée un événement dans l\'agenda du photographe avec la date et l\'heure, le nom, le téléphone et l\'e-mail du client ainsi que le prix (pour les séances payantes). Lorsque le photographe libère le créneau dans son espace, le Service supprime cet événement.',
+          'Pourquoi : pour que les clients ne voient pas et ne puissent pas réserver des heures occupées dans votre agenda, et pour que les réservations apparaissent dans votre agenda.',
+          'Où c\'est conservé : le jeton d\'accès à l\'agenda est conservé sous forme chiffrée dans la base de données du Service ; l\'adresse e-mail du compte et les identifiants des agendas choisis et des événements créés y sont également conservés, dans les réglages de réservation de votre compte. Les plages occupées ne sont pas écrites dans la base de données : le serveur les garde en mémoire au plus 3 minutes. La clé d\'accès de courte durée délivrée par Google est gardée en mémoire par le serveur au plus une heure.',
+          'Comment déconnecter : « Réservations » → « Google Agenda » → « Déconnecter ». Le Service révoque automatiquement son accès chez Google (proiav disparaît de la liste des applications ayant accès à votre compte), supprime le jeton conservé et l\'adresse e-mail du compte et n\'accède plus à votre agenda : il ne vérifie plus les heures occupées et ne crée ni ne supprime d\'événements. Si Google ne répond pas à ce moment-là, le jeton est tout de même supprimé de notre côté et le Service ne peut plus l\'utiliser ; vous pouvez alors aussi retirer l\'accès manuellement sur myaccount.google.com/permissions. Les événements créés auparavant restent dans votre agenda ; vous pouvez les supprimer vous-même. Votre choix d\'agendas est conservé pour ne pas avoir à le refaire en cas de reconnexion.',
+          `L'utilisation et le transfert par le Service des informations reçues des API Google respectent la Google API Services User Data Policy, y compris les exigences d'utilisation limitée (Limited Use) : ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Contact',
         paragraphs: [
           `Pour toute question relative à la confidentialité : ${SUPPORT_EMAIL}. Responsable du traitement : ${ENTITY}.`,
         ],

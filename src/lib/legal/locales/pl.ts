@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /** Polish translation of the Ukrainian (legally binding) public offer and privacy policy. */
@@ -91,7 +91,7 @@ export const pl: LegalCopy = {
   },
   privacy: {
     title: 'Polityka prywatności',
-    updated: `Wersja z dnia ${UPDATED}`,
+    updated: `Wersja z dnia ${PRIVACY_UPDATED}`,
     intro:
       `Niniejsza Polityka wyjaśnia, jakie dane osobowe przetwarza serwis „проЯв” (${ENTITY}), w jakim celu i na jakiej podstawie. Korzystanie z Serwisu oznacza zgodę na niniejszą Politykę.`,
     sections: [
@@ -146,7 +146,19 @@ export const pl: LegalCopy = {
         ],
       },
       {
-        heading: '8. Kontakt',
+        heading: '8. Kalendarz Google',
+        paragraphs: [
+          'Połączenie Kalendarza Google jest dobrowolne. Robi to sam fotograf w panelu, w sekcji „Rezerwacje”. Jeśli żaden kalendarz nie jest połączony, Serwis nie otrzymuje żadnych danych z Kalendarza Google.',
+          'Co otrzymujemy od Google: adres e-mail połączonego konta (aby pokazać w panelu, które konto jest połączone); listę Twoich kalendarzy z nazwami (abyś mógł wybrać, które uwzględniać; nazwy są pokazywane tylko Tobie w panelu i nie są zapisywane); przedziały „zajęty” w wybranych przez Ciebie kalendarzach. Nie otrzymujemy tytułów, opisów, uczestników ani innych szczegółów wydarzeń.',
+          'Co zapisujemy w Google: gdy klient rezerwuje sesję, Serwis tworzy w kalendarzu fotografa wydarzenie z datą i godziną, imieniem, telefonem i e-mailem klienta oraz ceną (jeśli sesja jest płatna). Gdy fotograf zwalnia termin w panelu, Serwis usuwa to wydarzenie.',
+          'Po co: aby klienci nie widzieli i nie mogli zarezerwować czasu zajętego w Twoim kalendarzu, a rezerwacje pojawiały się w Twoim kalendarzu.',
+          'Gdzie jest przechowywane: token dostępu do kalendarza jest przechowywany w bazie danych Serwisu w postaci zaszyfrowanej; adres e-mail konta oraz identyfikatory wybranych kalendarzy i utworzonych wydarzeń — również tam, w ustawieniach rezerwacji Twojego konta. Przedziały zajętości nie są zapisywane w bazie: serwer trzyma je w pamięci nie dłużej niż 3 minuty. Krótkotrwały klucz dostępu wydany przez Google serwer trzyma w pamięci nie dłużej niż godzinę.',
+          'Jak odłączyć: „Rezerwacje” → „Kalendarz Google” → „Odłącz”. Serwis automatycznie cofa swój dostęp w Google (proiav znika z listy aplikacji z dostępem do Twojego konta), usuwa zapisany token i adres e-mail konta i przestaje korzystać z Twojego kalendarza: nie sprawdza zajętości, nie tworzy ani nie usuwa wydarzeń. Jeśli Google w tej chwili nie odpowiada, token i tak zostaje usunięty po naszej stronie i Serwis nie może już z niego korzystać; dostęp możesz wtedy usunąć także ręcznie na myaccount.google.com/permissions. Wydarzenia utworzone wcześniej pozostają w Twoim kalendarzu; możesz je usunąć samodzielnie. Wybór kalendarzy zostaje zachowany, aby nie wybierać ich ponownie przy ponownym połączeniu.',
+          `Wykorzystywanie i przekazywanie przez Serwis informacji otrzymanych z interfejsów API Google jest zgodne z Google API Services User Data Policy, w tym z wymogami ograniczonego użycia (Limited Use): ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Kontakt',
         paragraphs: [
           `W sprawach prywatności: ${SUPPORT_EMAIL}. Administrator danych: ${ENTITY}.`,
         ],

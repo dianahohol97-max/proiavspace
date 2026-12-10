@@ -71,6 +71,12 @@ export default defineConfig({
         SUPABASE_SERVICE_ROLE_KEY: 'e2e-placeholder-service-key',
         NEXT_PUBLIC_APP_URL: baseURL,
         NEXT_TELEMETRY_DISABLED: '1',
+        // Google OAuth "configured" so the booking dashboard renders its calendar
+        // states; no test reaches Google. CRON_SECRET: /api/cron/* auth in e2e
+        // (booking-release test).
+        CRON_SECRET: 'e2e-cron-secret',
+        GOOGLE_CLIENT_ID: 'e2e-placeholder-client-id',
+        GOOGLE_CLIENT_SECRET: 'e2e-placeholder-client-secret',
         // Sentry must stay off in tests.
         NEXT_PUBLIC_SENTRY_DSN: '',
         // Opens /[locale]/e2e/themes/[value] — the theme demos, which the

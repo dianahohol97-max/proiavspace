@@ -1,5 +1,5 @@
 import type { LegalCopy } from '../copy'
-import { ENTITY, UPDATED } from '../entity'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from '../entity'
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
 
 /**
@@ -94,7 +94,7 @@ export const pt: LegalCopy = {
   },
   privacy: {
     title: 'Política de Privacidade',
-    updated: `Versão de ${UPDATED}`,
+    updated: `Versão de ${PRIVACY_UPDATED}`,
     intro:
       `A presente Política explica que dados pessoais o serviço «проЯв» (${ENTITY}) trata, com que finalidade e com que fundamento. Ao utilizar o Serviço, aceita esta Política.`,
     sections: [
@@ -149,7 +149,19 @@ export const pt: LegalCopy = {
         ],
       },
       {
-        heading: '8. Contactos',
+        heading: '8. Google Calendar',
+        paragraphs: [
+          'Ligar o Google Calendar é opcional. É o próprio fotógrafo que o faz no painel, na secção «Marcações». Se nenhum calendário estiver ligado, o Serviço não recebe quaisquer dados do Google Calendar.',
+          'O que recebemos da Google: o endereço de email da conta ligada (para mostrar no painel qual conta está ligada); a lista dos seus calendários com os respetivos nomes (para escolher quais considerar; os nomes são mostrados apenas a si no painel e não são guardados); os períodos «ocupado» dos calendários que escolher. Não recebemos títulos, descrições, participantes nem outros detalhes dos eventos.',
+          'O que escrevemos na Google: quando um cliente marca uma sessão, o Serviço cria um evento no calendário do fotógrafo com a data e a hora, o nome, o telefone e o email do cliente e o preço (se a sessão for paga). Quando o fotógrafo liberta o horário no painel, o Serviço elimina esse evento.',
+          'Para quê: para que os clientes não vejam nem possam marcar horas ocupadas no seu calendário, e para que as marcações apareçam no seu calendário.',
+          'Onde é guardado: o token de acesso ao calendário é guardado de forma encriptada na base de dados do Serviço; o email da conta e os identificadores dos calendários escolhidos e dos eventos criados também são aí guardados, nas definições de marcação da sua conta. Os períodos ocupados não são escritos na base de dados: o servidor mantém-nos em memória durante no máximo 3 minutos. A chave de acesso de curta duração emitida pela Google é mantida em memória pelo servidor durante no máximo uma hora.',
+          'Como desligar: «Marcações» → «Google Calendar» → «Desligar». O Serviço revoga automaticamente o seu acesso na Google (a proiav desaparece da lista de aplicações com acesso à sua conta), elimina o token guardado e o email da conta e deixa de aceder ao seu calendário: não verifica horas ocupadas nem cria ou elimina eventos. Se a Google não responder nesse momento, o token é na mesma eliminado do nosso lado e o Serviço deixa de o poder usar; pode também remover o acesso manualmente em myaccount.google.com/permissions. Os eventos criados anteriormente permanecem no seu calendário; pode eliminá-los. A sua escolha de calendários é mantida para não ter de a refazer se voltar a ligar.',
+          `A utilização e a transferência, pelo Serviço, de informações recebidas das APIs da Google cumprem a Google API Services User Data Policy, incluindo os requisitos de utilização limitada (Limited Use): ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Contactos',
         paragraphs: [
           `Questões de privacidade: ${SUPPORT_EMAIL}. Responsável pelo tratamento: ${ENTITY}.`,
         ],

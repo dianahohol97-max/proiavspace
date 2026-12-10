@@ -110,6 +110,9 @@ export function ThemeTysha({
   }
   const navLinks: NavLink[] = card.navLinks
   const contactLinks: NavLink[] = card.contactLinks
+  // «Забронювати дату»: open dates → the inline #booking section (bookingNav is
+  // present only then, release 6); otherwise the same as the pack buttons.
+  const bookDateHref = bookingNav?.href ?? bookHref
 
   let sectionNo = 0
   const head = (label: string, heading: string, extra?: React.ReactNode) => {
@@ -158,7 +161,7 @@ export function ThemeTysha({
           brand={brand}
           logoUrl={logoUrl}
           links={navLinks}
-          cta={{ href: bookHref, label: L.bookDate }}
+          cta={{ href: bookDateHref, label: L.bookDate }}
           langSwitch={langSwitch}
           overHero={heroSlides.length > 0}
           menuLabel={L.menu}
@@ -199,7 +202,7 @@ export function ThemeTysha({
                   </p>
                 )}
                 <div className={t.heroFade} style={afterName} data-card="book">
-                  <MagneticButton href={bookHref} className={t.ctaLight}>
+                  <MagneticButton href={bookDateHref} className={t.ctaLight}>
                     {L.bookDate} <span className={t.arrow}>→</span>
                   </MagneticButton>
                 </div>
