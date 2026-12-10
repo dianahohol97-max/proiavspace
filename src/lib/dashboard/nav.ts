@@ -1,5 +1,6 @@
 import type { Dictionary } from '@/lib/i18n'
 import { sitesEnabled } from '@/lib/features/sites'
+import { folderLabels } from '@/lib/folder-cull/i18n'
 
 export interface DashboardNavItem {
   href: string
@@ -20,6 +21,11 @@ export const ADMIN_ONLY_SECTIONS = ['stats', 'blog', 'hub', 'content', 'stories'
  * the owner. «Сайт» and «Бронювання» only while sites are switched on
  * (NEXT_PUBLIC_SITES_ENABLED=1) or for the owner — src/lib/features/sites.ts.
  */
+/** «Відбір із папки» is visible only with NEXT_PUBLIC_FOLDER_CULLING=1. */
+export function folderCullingEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_FOLDER_CULLING === '1'
+}
+
 export function dashboardNavItems(
   locale: string,
   dict: Dictionary,
@@ -35,6 +41,9 @@ export function dashboardNavItems(
           { href: `${base}/booking`, label: dict.booking.navLink },
         ]
       : []),
+    // «Відбір із папки» (RAW culling, release 7) waits for its own release:
+    // hidden unless NEXT_PUBLIC_FOLDER_CULLING=1 (the page checks it too).
+    ...(folderCullingEnabled() ? [{ href: `${base}/cull`, label: folderLabels(locale).title }] : []),
     { href: `${base}/offline`, label: dict.app.offlineTitle },
     { href: `${base}/billing`, label: dict.dashboard.billingLink },
     { href: `${base}/referrals`, label: dict.referrals.navLink },
