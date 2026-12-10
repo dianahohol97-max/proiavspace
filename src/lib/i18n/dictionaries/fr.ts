@@ -63,6 +63,7 @@ export const fr: PartialDictionary = {
     freeExtend: 'La garder — passer à Essentiel',
     freeUploadClosed: 'Cette galerie est fermée (offre Gratuite, 30 jours) — plus d’import possible.',
     settingsLink: 'Paramètres',
+    albumsLink: 'Albums',
     billingLink: 'Offre et paiement',
     statsLink: 'Statistiques',
     empty: 'Vous n’avez pas encore de galerie. Créez la première pour livrer une séance à un client.',

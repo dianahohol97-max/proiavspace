@@ -65,6 +65,7 @@ export const ro: PartialDictionary = {
     freeExtend: 'Păstrați-o — treceți la Basic',
     freeUploadClosed: 'Această galerie este închisă (plan gratuit, 30 de zile) — nu se mai pot încărca fișiere.',
     settingsLink: 'Setări',
+    albumsLink: 'Albume',
     billingLink: 'Plan și plăți',
     statsLink: 'Statistici',
     empty: 'Nu aveți încă nicio galerie. Creați-o pe prima ca să livrați o ședință unui client.',

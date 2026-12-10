@@ -45,6 +45,7 @@ export function dashboardNavItems(
     // hidden unless NEXT_PUBLIC_FOLDER_CULLING=1 (the page checks it too).
     ...(folderCullingEnabled() ? [{ href: `${base}/cull`, label: folderLabels(locale).title }] : []),
     { href: `${base}/offline`, label: dict.app.offlineTitle },
+    { href: `${base}/albums`, label: dict.dashboard.albumsLink },
     { href: `${base}/billing`, label: dict.dashboard.billingLink },
     { href: `${base}/referrals`, label: dict.referrals.navLink },
     { href: `${base}/settings`, label: dict.dashboard.settingsLink },

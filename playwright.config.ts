@@ -84,6 +84,9 @@ export default defineConfig({
         E2E_THEME_PREVIEW: '1',
         // Sites and booking: off as in production, on for the second run (see above).
         NEXT_PUBLIC_SITES_ENABLED: SITES ? '1' : '',
+        // Opens /[locale]/e2e/albums — the album builder on localStorage and the
+        // bundled showcase photos (tests/e2e/albums*.spec.ts).
+        E2E_ALBUM_DEMO: '1',
         // Dashboard e2e: thumbnails are «CDN» URLs served by the fake Supabase;
         // the R2 values only let getStorage() start, nothing reaches R2.
         MEDIA_CDN_URL: 'http://127.0.0.1:54321/media',

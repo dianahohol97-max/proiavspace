@@ -62,6 +62,7 @@ export const en: Dictionary = {
     freeExtend: 'Keep it — upgrade to Basic',
     freeUploadClosed: 'This gallery is closed (free plan, 30 days) — no new uploads.',
     settingsLink: 'Settings',
+    albumsLink: 'Albums',
     billingLink: 'Plan & billing',
     statsLink: 'Stats',
     empty: 'You have no galleries yet. Create your first one to deliver a shoot to a client.',

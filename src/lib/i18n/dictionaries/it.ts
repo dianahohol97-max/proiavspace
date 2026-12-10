@@ -63,6 +63,7 @@ export const it: PartialDictionary = {
     freeExtend: 'Tienila: passa a Base',
     freeUploadClosed: 'Questa galleria è chiusa (piano gratuito, 30 giorni): non puoi caricare nuovi file.',
     settingsLink: 'Impostazioni',
+    albumsLink: 'Album',
     billingLink: 'Piano e pagamenti',
     statsLink: 'Statistiche',
     empty: 'Non hai ancora nessuna galleria. Crea la prima per consegnare un servizio a un cliente.',

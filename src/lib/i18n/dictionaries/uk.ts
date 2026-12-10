@@ -64,6 +64,7 @@ export const uk = {
     freeExtend: 'Продовжити — перейти на Базовий',
     freeUploadClosed: 'Галерею закрито (безкоштовний тариф, 30 днів) — нові файли в неї не завантажуються.',
     settingsLink: 'Налаштування',
+    albumsLink: 'Альбоми',
     billingLink: 'Тариф і оплата',
     statsLink: 'Статистика',
     empty:

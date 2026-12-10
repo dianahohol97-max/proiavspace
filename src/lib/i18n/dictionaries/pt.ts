@@ -63,6 +63,7 @@ export const pt: PartialDictionary = {
     freeExtend: 'Manter — passar para o Básico',
     freeUploadClosed: 'Esta galeria está fechada (plano gratuito, 30 dias) — já não é possível carregar ficheiros.',
     settingsLink: 'Definições',
+    albumsLink: 'Álbuns',
     billingLink: 'Plano e pagamentos',
     statsLink: 'Estatísticas',
     empty: 'Ainda não tem galerias. Crie a primeira para entregar uma sessão a um cliente.',

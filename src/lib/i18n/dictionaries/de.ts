@@ -63,6 +63,7 @@ export const de: PartialDictionary = {
     freeExtend: 'Behalten — auf „Basis“ upgraden',
     freeUploadClosed: 'Diese Galerie ist geschlossen (kostenloser Tarif, 30 Tage) — keine neuen Uploads möglich.',
     settingsLink: 'Einstellungen',
+    albumsLink: 'Alben',
     billingLink: 'Tarif & Abrechnung',
     statsLink: 'Statistik',
     empty: 'Sie haben noch keine Galerien. Erstellen Sie Ihre erste, um ein Shooting an Ihre Kunden zu übergeben.',
