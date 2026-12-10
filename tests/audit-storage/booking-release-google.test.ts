@@ -111,7 +111,7 @@ describe('крон: звільнення + видалення подій Google'
     const { releaseExpiredBookings } = await import('@/lib/booking/releaseExpired')
     const { cleanupReleasedSlotEvents } = await import('@/lib/booking/releaseEvents')
     // Same order as the route: release first, then events of freed slots.
-    release = async (a, o) => ({ ...(await releaseExpiredBookings(a, o.nowMs)), ...(await cleanupReleasedSlotEvents(a)) })
+    release = async (a, o) => ({ ...(await releaseExpiredBookings(a, o.nowMs)), ...(await cleanupReleasedSlotEvents(a, o.nowMs)) })
   })
   after(() => {
     globalThis.fetch = realFetch
@@ -195,6 +195,18 @@ describe('крон: звільнення + видалення подій Google'
     assert.equal(summary.eventsCleared, 0)
     assert.equal(summary.eventErrors, 1)
     assert.equal(google.tokenCalls, 0)
+  })
+
+  test('нерозшифровний токен: id подій минулих слотів очищуються — вікно крона не забивається', async () => {
+    db.booking_settings[0].google_refresh_token = 'enc:v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA:AAAA'
+    db.booking_slots = [
+      slot({ id: 'past', status: 'free', booked_at: null, starts_at: '2026-10-01T10:00:00', google_event_id: 'evt-old' }),
+      slot({ id: 'future', status: 'free', booked_at: null, starts_at: '2026-11-20T10:00:00', google_event_id: 'evt-new' }),
+    ]
+    const summary = await release(admin, { nowMs: NOW })
+    assert.equal(db.booking_slots.find((s) => s.id === 'past')!.google_event_id, null)
+    assert.equal(db.booking_slots.find((s) => s.id === 'future')!.google_event_id, 'evt-new')
+    assert.equal(summary.eventsCleared, 1)
   })
 
   test('нічого простроченого → жодного виклику RPC чи Google', async () => {

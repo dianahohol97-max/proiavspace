@@ -136,7 +136,11 @@ async function notifyOwnerUnsafe(input: NotifyInput, deps: NotifyDeps): Promise<
     // «Галерею відкрили вперше» happens once: mark it as used even with no
     // device subscribed, or a later view (after the photographer subscribes)
     // would announce a "first" view that wasn't.
-    if (input.kind === 'first_view') await store.claim(input.ownerId, input.kind, input.dedupeKey).catch(() => false)
+    // Only a real first view counts (the guard rejects e.g. the photographer's
+    // own preview), exactly as on the normal path below.
+    if (input.kind === 'first_view' && (!input.guard || (await input.guard().catch(() => false)))) {
+      await store.claim(input.ownerId, input.kind, input.dedupeKey).catch(() => false)
+    }
     return { status: 'skipped', reason: 'no_subscriptions' }
   }
 

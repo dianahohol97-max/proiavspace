@@ -86,7 +86,9 @@ export function ExportPanel({
       ])
       download(blob, `${session.folderName}-xmp.zip`)
       onRecord(p.sidecars)
-      setStatus(fill(l.zipDone, { n: p.sidecars.length }))
+      setStatus(
+        fill(l.zipDone, { n: p.sidecars.length }) + (p.skippedDng ? ` · ${fill(l.skippedDng, { n: p.skippedDng })}` : '')
+      )
     } finally {
       setBusy(false)
     }

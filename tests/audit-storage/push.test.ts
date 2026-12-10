@@ -198,6 +198,17 @@ describe('відправка (notifyOwner)', () => {
     assert.equal(sent.length, 0)
   })
 
+  test('власний перегляд фотографа без підписок не «з’їдає» перший перегляд клієнта', async () => {
+    const { store, subs, delivered } = memoryStore({ subs: [] })
+    const { sender, sent } = fakeSender()
+    const base = { ownerId: 'o', kind: 'first_view' as const, dedupeKey: 'gallery:g2', ...message }
+    await notifyOwner({ ...base, guard: async () => false }, { vapid, store, sender })
+    assert.equal(delivered.size, 0, 'перегляд власника не записано')
+    subs.push(sub('a'))
+    assert.equal((await notifyOwner({ ...base, guard: async () => true }, { vapid, store, sender })).status, 'sent')
+    assert.equal(sent.length, 1)
+  })
+
   test('збій бази не ламає того, хто викликав', async () => {
     const { store } = memoryStore({ subs: [sub('a')] })
     store.subscriptions = async () => {

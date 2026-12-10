@@ -15,11 +15,20 @@ test.use({ locale: 'uk-UA', timezoneId: 'Europe/Kyiv' })
 let server: Server
 let state: FakeState
 
+// The shared fake (tests/e2e/support/fake-supabase.mjs) owns :54321 for the
+// whole run; this spec's own fake listens next to it and the shared one
+// forwards every request here while the spec runs.
+const OWN_PORT = 54329
+const delegate = (port: number | null) =>
+  fetch('http://127.0.0.1:54321/__e2e/delegate', { method: 'POST', body: JSON.stringify({ port }) })
+
 test.beforeAll(async () => {
   state = newState()
-  server = await startFakeSupabase(state)
+  server = await startFakeSupabase(state, OWN_PORT)
+  await delegate(OWN_PORT)
 })
 test.afterAll(async () => {
+  await delegate(null)
   await new Promise((resolve) => server.close(resolve))
 })
 

@@ -31,12 +31,15 @@ export interface EventCleanupSummary {
   eventErrors: number
 }
 
-export async function cleanupReleasedSlotEvents(admin: SupabaseClient): Promise<EventCleanupSummary> {
+export async function cleanupReleasedSlotEvents(
+  admin: SupabaseClient,
+  nowMs: number = Date.now()
+): Promise<EventCleanupSummary> {
   const summary: EventCleanupSummary = { eventsDeleted: 0, eventsCleared: 0, eventErrors: 0 }
 
   const { data: leftovers, error: leftoverError } = await admin
     .from('booking_slots')
-    .select('id, owner_id, google_event_id')
+    .select('id, owner_id, google_event_id, starts_at')
     .eq('status', 'free')
     .not('google_event_id', 'is', null)
     .order('id')
@@ -48,7 +51,7 @@ export async function cleanupReleasedSlotEvents(admin: SupabaseClient): Promise<
     })
     return summary
   }
-  const rows = (leftovers ?? []) as { id: string; owner_id: string; google_event_id: string }[]
+  const rows = (leftovers ?? []) as { id: string; owner_id: string; google_event_id: string; starts_at: string | null }[]
   if (rows.length === 0) return summary
 
   const ownerIds = [...new Set(rows.map((r) => r.owner_id))]
@@ -85,10 +88,18 @@ export async function cleanupReleasedSlotEvents(admin: SupabaseClient): Promise<
       token = decryptSecret(settings?.google_refresh_token, 'google_refresh_token')
     } catch (error) {
       // Stored but unreadable (wrong / rotated key): the calendar is still
-      // connected, so keep the event ids and retry next hour once the key is
-      // fixed — clearing them would leave orphan events in the calendar.
+      // connected, so keep the ids of upcoming slots and retry next hour once
+      // the key is fixed — clearing them would leave a stale «booked» event in
+      // the calendar. Past slots' events no longer matter: stop carrying them,
+      // so a token that never decrypts cannot fill the per-run window forever.
       summary.eventErrors++
       reportServerError(error, { area: 'booking.secrets' })
+      for (const row of ownerRows) {
+        if (isPast(row.starts_at, nowMs)) {
+          await clearId(row)
+          summary.eventsCleared++
+        }
+      }
       continue
     }
     if (!token) {
@@ -120,4 +131,11 @@ export async function cleanupReleasedSlotEvents(admin: SupabaseClient): Promise<
     }
   }
   return summary
+}
+
+/** starts_at is a local `timestamp` (no zone): a day of margin covers any zone. */
+function isPast(startsAt: string | null | undefined, nowMs: number): boolean {
+  if (!startsAt) return true
+  const t = Date.parse(`${startsAt.replace(' ', 'T').slice(0, 19)}Z`)
+  return Number.isFinite(t) && t < nowMs - 24 * 3_600_000
 }

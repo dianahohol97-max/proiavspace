@@ -132,6 +132,7 @@ export function FolderCull({ locale, opfsFolder }: { locale: string; opfsFolder?
       // Thumbnails of already analysed photos, from IndexedDB. The previous
       // folder's URLs are no longer shown: free them first.
       freeThumbUrls()
+      setThumbs(new Map())
       const map = new Map<string, string>()
       await Promise.all(
         merged.items

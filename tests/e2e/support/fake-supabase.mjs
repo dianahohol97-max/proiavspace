@@ -22,7 +22,10 @@
 // e2e gallery or photo (its id or slug is in the URL or body), with the anon
 // key seeing published galleries only (RLS). Everything else is still dropped.
 //   GET  /__e2e/state                     → dump the tables
-import { createServer } from 'node:http'
+//   POST /__e2e/delegate {port|null}      → while set, every other request is
+//        proxied to a spec's own fake on that port (booking-schedule.spec.ts
+//        runs its own in-memory Supabase). Safe: playwright runs 1 worker.
+import { createServer, request as httpRequest } from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -396,10 +399,29 @@ function mediaFile(key) {
   return existsSync(file) ? file : join(ROOT, 'public', 'showcase', '01.jpg')
 }
 
+let delegatePort = null
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
 
   if (url.pathname === '/__e2e/health') return send(res, 200, { ok: true })
+  if (url.pathname === '/__e2e/delegate' && req.method === 'POST') {
+    const body = (await readBody(req)) ?? {}
+    delegatePort = Number(body.port) || null
+    return send(res, 200, { delegatePort })
+  }
+  if (delegatePort && !url.pathname.startsWith('/__e2e/')) {
+    const upstream = httpRequest(
+      { host: '127.0.0.1', port: delegatePort, method: req.method, path: req.url, headers: req.headers },
+      (up) => {
+        res.writeHead(up.statusCode ?? 502, up.headers)
+        up.pipe(res)
+      }
+    )
+    upstream.on('error', () => res.destroy())
+    req.pipe(upstream)
+    return
+  }
   if (url.pathname === '/__e2e/reset' && req.method === 'POST') {
     const body = (await readBody(req)) ?? {}
     db = seed(body.scenario ?? 'full')
