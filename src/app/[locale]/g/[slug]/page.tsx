@@ -7,6 +7,8 @@ import { isLocale } from '@/lib/i18n/config'
 import { effectiveGalleryPlan } from '@/lib/plans'
 import { resolveGalleryTheme } from '@/lib/site/themes'
 import { getStorage } from '@/lib/storage'
+import { isOwnBrandKey } from '@/lib/storage/keys'
+import { safeHref } from '@/lib/safe-href'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { parseGalleryStyle } from '@/lib/gallery/style'
 import { galleryLabels } from '@/lib/gallery/labels'
@@ -49,11 +51,12 @@ export default async function PublicGalleryPage({
     supabase
       .from('galleries')
       .select(
-        'id, slug, title, description, event_date, has_password, is_published, cover_asset_id, theme, style'
+        'id, owner_id, slug, title, description, event_date, has_password, is_published, cover_asset_id, theme, style'
       )
       .eq('slug', params.slug)
       .single<{
         id: string
+        owner_id: string
         slug: string
         title: string
         description: string | null
@@ -195,8 +198,10 @@ export default async function PublicGalleryPage({
 
   const storage = getStorage()
   const logoUrl =
-    branding?.logo_key && ownerPlan.features.photographerLogo
-      ? await storage.getSignedReadUrl(branding.logo_key, { expiresInSeconds: 60 * 60 })
+    // The key comes from the owner's profile row: sign it only when it is
+    // provably that owner's own brand file.
+    isOwnBrandKey(gallery.owner_id, branding?.logo_key) && ownerPlan.features.photographerLogo
+      ? await storage.getSignedReadUrl(branding!.logo_key!, { expiresInSeconds: 60 * 60 })
       : null
 
   const items: GalleryItem[] = await Promise.all(
@@ -269,7 +274,7 @@ export default async function PublicGalleryPage({
       title={gallery.title}
       eventLine={eventLine || null}
       brandName={brandName}
-      contactUrl={branding?.contact_url ?? null}
+      contactUrl={safeHref(branding?.contact_url)}
       logoUrl={logoUrl}
       coverUrl={coverUrl}
       coverGridUrl={coverGridUrl}
@@ -277,7 +282,7 @@ export default async function PublicGalleryPage({
       items={items}
       initialFavorites={initialFavorites}
       showBadge={!ownerPlan.features.brandingRemoval}
-      tipUrl={ownerPlan.features.tips ? (branding?.tip_link ?? null) : null}
+      tipUrl={ownerPlan.features.tips ? safeHref(branding?.tip_link) : null}
       theme={theme}
       mode={mode}
       style={parseGalleryStyle(gallery.style)}

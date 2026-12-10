@@ -7,6 +7,7 @@ import type { PricingItem, SiteContent, SiteTextBlocks } from '@/lib/site/conten
 import { THEME_CATALOG } from '@/lib/site/themes'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { locales, type Locale } from '@/lib/i18n/config'
+import { safeHrefOrEmpty } from '@/lib/safe-href'
 
 /** Every language a site can be offered in besides the Ukrainian base. */
 const EXTRA_LOCALES = locales.filter((l): l is Locale => l !== 'uk')
@@ -113,7 +114,7 @@ export async function saveSite(locale: Locale, formData: FormData): Promise<void
       email: str(formData, 'contact_email'),
       phone: str(formData, 'contact_phone'),
       instagram: str(formData, 'contact_instagram'),
-      bookingUrl: str(formData, 'contact_booking_url'),
+      bookingUrl: safeHrefOrEmpty(str(formData, 'contact_booking_url')),
     },
     albumCovers,
     translations,

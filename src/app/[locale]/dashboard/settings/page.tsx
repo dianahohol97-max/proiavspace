@@ -4,6 +4,7 @@ import { updateDisplayName } from '@/lib/actions/profile'
 import { getDictionary } from '@/lib/i18n'
 import { isLocale } from '@/lib/i18n/config'
 import { getStorage } from '@/lib/storage'
+import { isOwnBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { LogoUploader } from '@/components/LogoUploader'
 import type { Profile } from '@/lib/types'
@@ -35,7 +36,7 @@ export default async function SettingsPage({
     .single<Profile>()
   if (!profile) notFound()
 
-  const logoUrl = profile.logo_url
+  const logoUrl = isOwnBrandKey(user.id, profile.logo_url)
     ? await getStorage().getSignedReadUrl(profile.logo_url, { expiresInSeconds: 60 * 60 })
     : null
 

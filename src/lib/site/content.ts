@@ -1,3 +1,5 @@
+import { safeHrefOrEmpty } from '@/lib/safe-href'
+
 /**
  * Site content — one JSON document per site (sites.content). Blocks are
  * shared across themes; this is the only thing the photographer edits.
@@ -161,7 +163,8 @@ export function parseSiteContent(value: unknown): SiteContent {
       email: asString(contact.email),
       phone: asString(contact.phone),
       instagram: asString(contact.instagram),
-      bookingUrl: asString(contact.bookingUrl),
+      // Rendered as href by every theme: drop anything but http(s)/mailto/tel.
+      bookingUrl: safeHrefOrEmpty(asString(contact.bookingUrl)),
     },
     albumCovers,
     translations,

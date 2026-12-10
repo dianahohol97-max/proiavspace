@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getStorage } from '@/lib/storage'
+import { brandPrefix, MAX_LOGO_BYTES } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
 
-const MAX_LOGO_BYTES = 2 * 1024 * 1024
 const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])
 const EXT: Record<string, string> = {
   'image/png': 'png',
@@ -41,12 +41,17 @@ export async function POST(request: NextRequest) {
   if (!ALLOWED.has(body.contentType)) {
     return NextResponse.json({ error: 'unsupported_type' }, { status: 415 })
   }
-  if (body.sizeBytes <= 0 || body.sizeBytes > MAX_LOGO_BYTES) {
+  if (!Number.isInteger(body.sizeBytes) || body.sizeBytes <= 0 || body.sizeBytes > MAX_LOGO_BYTES) {
     return NextResponse.json({ error: 'file_too_large' }, { status: 413 })
   }
 
-  const key = `u/${user.id}/brand/${crypto.randomUUID()}-logo.${EXT[body.contentType]}`
-  const { url } = await getStorage().getUploadUrl({ key, contentType: body.contentType })
+  const key = `${brandPrefix(user.id)}${crypto.randomUUID()}-logo.${EXT[body.contentType]}`
+  // sizeBytes is signed into the URL, so it cannot carry a bigger file.
+  const { url } = await getStorage().getUploadUrl({
+    key,
+    contentType: body.contentType,
+    sizeBytes: body.sizeBytes,
+  })
 
   return NextResponse.json({ uploadUrl: url, key })
 }

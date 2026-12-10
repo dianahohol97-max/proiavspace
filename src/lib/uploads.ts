@@ -13,7 +13,9 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 export { MAX_FILE_BYTES }
 
 /** Browser-made preview/thumb/poster JPEGs are far below this. */
-const MAX_VARIANT_BYTES = 25 * 1024 * 1024
+export const MAX_VARIANT_BYTES = 25 * 1024 * 1024
+/** Portfolio showcase photos (not shoots). */
+export const MAX_PORTFOLIO_BYTES = 100 * 1024 * 1024
 
 export type UploadCheck = { ok: true } | { ok: false; status: number; error: string }
 
@@ -22,7 +24,8 @@ export async function authorizeUpload(
   userId: string,
   input: { galleryId: string; contentType: string; sizeBytes: number }
 ): Promise<UploadCheck> {
-  const isPhoto = input.contentType.startsWith('image/')
+  // SVG can carry script; photos are raster. (Variants are JPEG/WebP only.)
+  const isPhoto = input.contentType.startsWith('image/') && input.contentType !== 'image/svg+xml'
   const isVideo = input.contentType.startsWith('video/')
   if (!isPhoto && !isVideo) {
     return { ok: false, status: 415, error: 'unsupported_type' }

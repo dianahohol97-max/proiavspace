@@ -7,6 +7,7 @@ import { isLocale } from '@/lib/i18n/config'
 import { isSiteTrialExpired, siteTrialDaysLeft } from '@/lib/plans'
 import { parseSiteContent } from '@/lib/site/content'
 import { getStorage } from '@/lib/storage'
+import { isOwnBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { SiteEditor } from '@/components/site-editor/SiteEditor'
 import type { PortfolioItem } from '@/components/site/SiteRenderer'
@@ -76,8 +77,9 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
     ])
 
   const storage = getStorage()
-  const logoUrl = profile?.logo_url
-    ? await storage.getSignedReadUrl(profile.logo_url, { expiresInSeconds: 60 * 60 })
+  const logoKey = profile?.logo_url
+  const logoUrl = isOwnBrandKey(user.id, logoKey)
+    ? await storage.getSignedReadUrl(logoKey, { expiresInSeconds: 60 * 60 })
     : null
   const portfolio: PortfolioItem[] = await Promise.all(
     (portfolioRows ?? []).map(async (row) => ({
