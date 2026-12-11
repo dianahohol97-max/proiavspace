@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test as base, type Page } from '@playwright/test'
 import { dbState, resetDb, setDownloadsColumn, signIn } from './support/session'
 
 /**
@@ -10,6 +10,20 @@ import { dbState, resetDb, setDownloadsColumn, signIn } from './support/session'
  * міграції: завантаження дозволені, перемикач пояснює, чому неактивний.
  * Фейковий Supabase — tests/e2e/support/fake-supabase.mjs.
  */
+/**
+ * Direct API requests open a fresh connection each time. This test pauses
+ * longer than the dev server's 5 s keep-alive between requests (screenshots,
+ * the viewer), and a reused socket the server had just closed failed with
+ * ECONNRESET before any response (flaky on CI, iphone).
+ */
+const test = base.extend({
+  request: async ({ playwright, baseURL }, use) => {
+    const request = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { connection: 'close' } })
+    await use(request)
+    await request.dispose()
+  },
+})
+
 const SHOTS = process.env.DASHBOARD_SHOTS_DIR ?? join('test-results', 'dashboard')
 const GALLERY_ID = '44444444-4444-4444-8444-444444444444' // «Хрещення Софійки», опублікована, 8 фото
 const SLUG = 'olha-vyshnia-444444'
@@ -86,7 +100,7 @@ test('вимкнути → у клієнта нема кнопок, прямі �
   expect(await all.json()).toEqual({ error: 'downloads_disabled', message: UK_DISABLED })
 
   // Власник і далі може завантажити.
-  expect((await owner.request.get(`/api/assets/${ASSET}/download`, { maxRedirects: 0 })).status()).toBe(302)
+  expect((await owner.request.get(`/api/assets/${ASSET}/download`, { maxRedirects: 0, headers: { connection: 'close' } })).status()).toBe(302)
 
   // Увімкнути назад.
   await sw.click()
