@@ -33,15 +33,18 @@ export function PotikPricing({
   popularLabel,
   chooseLabel,
   perHourLabel,
+  regionLabel,
 }: {
   packs: PotikPack[]
   bookHref: string
   popularLabel: string
   chooseLabel: string
   perHourLabel: string
+  /** Name of the swipe row on phones (it scrolls, so it takes focus). */
+  regionLabel: string
 }) {
   return (
-    <div className={s.tiers} style={{ '--n': Math.min(packs.length, 4) } as React.CSSProperties}>
+    <div className={s.tiers} role="region" aria-label={regionLabel} tabIndex={0} style={{ '--n': Math.min(packs.length, 4) } as React.CSSProperties}>
       {packs.map((pack) => {
         const price = pack.price ? splitPrice(pack.price, pack.unit === 'hour' ? perHourLabel : undefined) : null
         return (

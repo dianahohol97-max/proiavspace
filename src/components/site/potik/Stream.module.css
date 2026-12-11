@@ -123,7 +123,7 @@
 }
 .label {
   display: block;
-  margin-bottom: 12px;
+  margin: 0 0 12px;
   font-size: 13px;
   font-weight: 500;
   color: var(--p-muted);
@@ -211,7 +211,10 @@
 .chip:focus-visible,
 .tab:focus-visible,
 .albumOpen:focus-visible,
-.sheetShot:focus-visible {
+.shotOpen:focus-visible,
+.sheetShot:focus-visible,
+.tiers:focus-visible,
+.reviews:focus-visible {
   outline: 2px solid var(--p-fg);
   outline-offset: 3px;
 }
@@ -313,7 +316,7 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 14px;
   border: 1px solid var(--p-line);
   border-radius: var(--p-ctl);
@@ -340,7 +343,7 @@ a.chip:hover {
 }
 .tab {
   flex-shrink: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--p-line);
   border-radius: var(--p-ctl);
@@ -361,20 +364,69 @@ a.chip:hover {
   border-color: var(--p-fg);
   color: var(--p-bg);
 }
+/* «Усі»: justified rows — every frame keeps its proportions, rows share one
+   height, the order is the photographer's. The spacer keeps the last row from
+   blowing up. */
 .grid {
-  columns: 3 280px;
-  column-gap: clamp(12px, 1.6vw, 20px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.2vw, 16px);
+}
+.grid::after {
+  content: '';
+  flex-grow: 999;
 }
 .shot {
-  break-inside: avoid;
-  margin: 0 0 clamp(16px, 2vw, 24px);
+  flex: var(--w, 0.8) 1 calc(var(--w, 0.8) * var(--row, 280px));
+  margin: 0;
+}
+.shotOpen {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--p-radius);
+  background: none;
+  cursor: pointer;
 }
 .shotImg {
   position: relative;
-  aspect-ratio: var(--r, 4 / 5);
+  display: block;
+  aspect-ratio: var(--w, 0.8);
   overflow: hidden;
   border-radius: var(--p-radius);
   background: var(--p-sunk);
+}
+/* The album name over the frame, on hover or keyboard focus only. */
+.shotHover {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 32px 16px 12px;
+  border-radius: 0 0 var(--p-radius) var(--p-radius);
+  background: linear-gradient(to top, rgba(20, 19, 17, 0.55), rgba(20, 19, 17, 0));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.shotHover .captionCat {
+  color: rgba(255, 255, 255, 0.8);
+}
+.shotOpen:hover .shotHover,
+.shotOpen:focus-visible .shotHover {
+  opacity: 1;
+}
+@media (hover: none) {
+  .shotHover {
+    display: none;
+  }
 }
 .shotImg img,
 .albumCover img,
@@ -386,7 +438,34 @@ a.chip:hover {
   transition: transform 0.9s var(--p-ease);
 }
 @media (hover: hover) {
-  .shot:hover .shotImg img,
+  .shotOpen:hover .shotImg img,
+  .albumOpen:hover img {
+    transform: scale(1.02);
+  }
+}
+.captionCat {
+  color: rgba(255, 255, 255, 0.8);
+}
+.shotOpen:hover .shotHover,
+.shotOpen:focus-visible .shotHover {
+  opacity: 1;
+}
+@media (hover: none) {
+  .shotHover {
+    display: none;
+  }
+}
+.shotImg img,
+.albumCover img,
+.sheetShot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--p-ease);
+}
+@media (hover: hover) {
+  .shotOpen:hover .shotImg img,
   .albumOpen:hover img {
     transform: scale(1.02);
   }
@@ -412,6 +491,14 @@ a.chip:hover {
 }
 .albumCard {
   margin: 0;
+}
+.albums[data-count='1'],
+.albums[data-count='2'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+}
+.albums[data-count='1'] .albumCover,
+.albums[data-count='2'] .albumCover {
+  aspect-ratio: 4 / 3;
 }
 .albumOpen {
   display: block;
@@ -892,6 +979,9 @@ a.chip:hover {
   color: var(--p-muted);
 }
 .footLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   text-decoration: none;
 }
 .footLinks a:hover {
@@ -900,7 +990,7 @@ a.chip:hover {
 
 @media (max-width: 760px) {
   /* The corridor is sized in cqw, so on a 390 px phone it is a thin strip.
-     Its stage is made 2.2× wider than the screen (frames grow with it) and
+     Its stage is made 2.6× wider than the screen (frames grow with it) and
      the frame clips it; the copy stays at screen width. */
   .heroFrame {
     margin: 0 8px;
@@ -910,8 +1000,8 @@ a.chip:hover {
     border-radius: var(--p-radius);
   }
   .hero {
-    width: 220%;
-    margin-left: -60%;
+    width: 260%;
+    margin-left: -80%;
     height: clamp(480px, 66svh, 560px);
     border: 0;
     border-radius: 0;
@@ -922,7 +1012,7 @@ a.chip:hover {
     display: none;
   }
   .heroInner {
-    width: calc(100% / 2.2);
+    width: calc(100% / 2.6);
     margin-inline: auto;
     padding-inline: 16px;
   }
@@ -930,22 +1020,32 @@ a.chip:hover {
   .contact {
     grid-template-columns: minmax(0, 1fr);
   }
-  .grid,
+  .grid {
+    --row: 150px;
+  }
   .sheetGrid {
     columns: 2 140px;
     column-gap: 8px;
-  }
-  .shot {
-    margin-bottom: 12px;
   }
   .sheetShot {
     margin-bottom: 8px;
     border-radius: 10px;
   }
-  .caption {
-    flex-direction: column;
-    gap: 0;
-    font-size: 12px;
+  /* Packages: a row to swipe, like the reviews. */
+  .tiers {
+    display: flex;
+    gap: 12px;
+    max-width: none;
+    margin-inline: calc(var(--p-pad) * -1);
+    padding: 12px var(--p-pad) 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--p-pad);
+    scrollbar-width: none;
+  }
+  .tier {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
   }
   .tabs {
     margin-inline: calc(var(--p-pad) * -1);

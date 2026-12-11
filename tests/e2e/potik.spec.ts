@@ -91,4 +91,24 @@ test.describe('тема «Потік»: своє', () => {
     expect(await radius('[data-card=directions] a')).toBe(book)
     expect(await radius('#portfolio [aria-pressed]')).toBe(book)
   })
+
+  test('кадр в «Усі» відкриває свій альбом; фокус лишається у вікні', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    await page.locator('#stream-grid figure button').first().click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByRole('heading', { level: 2 })).toBeVisible()
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true)
+    }
+    expect(await page.locator('#portfolio [aria-pressed]').first().evaluate((el) => !!el.closest('[inert]'))).toBe(true)
+  })
+
+  test('«Про мене» має заголовок; смуги відгуків і пакетів доступні з клавіатури', async ({ page }) => {
+    await page.goto(PAGE)
+    await expect(page.locator('#about h2')).toHaveText('Про мене')
+    await expect(page.locator('#reviews [role=region][tabindex="0"]')).toHaveCount(1)
+    await expect(page.locator('#pricing [role=region][tabindex="0"]')).toHaveCount(1)
+  })
 })

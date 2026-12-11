@@ -173,6 +173,7 @@ export function ThemePotik({
           <section id="pricing" className={`${s.section} ${s.wrap}`}>
             {head(labels.pricing, labels.pricing)}
             <PotikPricing
+              regionLabel={labels.pricing}
               packs={packs}
               bookHref={bookHref}
               popularLabel={L.popular}
@@ -212,8 +213,8 @@ export function ThemePotik({
                   <Picture src={portrait.previewUrl} srcSet={portrait.srcSet} alt={brand} sizes="(max-width: 760px) 92vw, 40vw" />
                 </div>
               )}
-              <div className={s.aboutBody}>
-                <span className={s.label}>{labels.about}</span>
+              <div>
+                <h2 className={s.label}>{labels.about}</h2>
                 <p className={s.aboutText}>{content.about.text}</p>
                 <p className={s.signature}>{brand}</p>
                 <dl className={s.facts}>
@@ -246,7 +247,7 @@ export function ThemePotik({
         {reviews.length > 0 && (
           <section id="reviews" className={`${s.section} ${s.wrap}`}>
             {head(L.testimonials, L.testimonials)}
-            <div className={s.reviews}>
+            <div className={s.reviews} role="region" aria-label={L.testimonials} tabIndex={0}>
               {reviews.map((r, i) => (
                 <figure key={i} className={s.review}>
                   {r.photo && (

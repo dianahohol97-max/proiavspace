@@ -46,6 +46,7 @@ export function PotikPortfolio({
   const [frame, setFrame] = useState<number | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
 
   const albumById = useCallback(
     (id: string) => {
@@ -101,6 +102,17 @@ export function PotikPortfolio({
       return
     }
     closeBtn.current?.focus({ preventScroll: true })
+    // Everything but the sheet goes inert: Tab and screen readers stay inside.
+    const inerted: Element[] = []
+    for (let el: Element | null = sheetRef.current; el && el.parentElement; el = el.parentElement) {
+      for (const sib of Array.from(el.parentElement.children)) {
+        if (sib !== el && !sib.hasAttribute('inert')) {
+          sib.setAttribute('inert', '')
+          inerted.push(sib)
+        }
+      }
+      if (el.parentElement === document.body) break
+    }
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -108,6 +120,7 @@ export function PotikPortfolio({
     }
     window.addEventListener('keydown', onKey)
     return () => {
+      for (const el of inerted) el.removeAttribute('inert')
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
@@ -137,28 +150,44 @@ export function PotikPortfolio({
       <div id="stream-grid">
         {!section ? (
           <div className={s.grid}>
-            {best.map((p) => (
-              <figure key={p.id} className={s.shot} data-cat={p.category ?? ''}>
-                <div className={s.shotImg} style={{ '--r': ratioOf(p) } as React.CSSProperties}>
-                  <Picture
-                    src={p.previewUrl}
-                    srcSet={p.srcSet}
-                    avifSrcSet={p.avifSrcSet}
-                    alt={p.caption || p.category || fallbackAlt}
-                    sizes="(max-width: 760px) 46vw, (max-width: 1100px) 46vw, 31vw"
-                  />
-                </div>
-                {(p.album?.title || p.caption) && (
-                  <figcaption className={s.caption}>
-                    <span>{p.album?.title || p.caption}</span>
-                    {p.category && <span className={s.captionCat}>{p.category}</span>}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
+            {best.map((p) => {
+              const album = albumById(p.album?.id || `s-${p.category ?? ''}`)
+              const w = p.width && p.height ? p.width / p.height : 0.8
+              const label = album?.title || p.caption || p.category || fallbackAlt
+              return (
+                <figure
+                  key={p.id}
+                  className={s.shot}
+                  data-cat={p.category ?? ''}
+                  style={{ '--w': w.toFixed(3) } as React.CSSProperties}
+                >
+                  <button
+                    type="button"
+                    className={s.shotOpen}
+                    aria-label={album ? `${labels.openAlbum}: ${label}` : label}
+                    disabled={!album}
+                    onClick={(e) => album && openAlbum(album, e.currentTarget)}
+                  >
+                    <span className={s.shotImg}>
+                      <Picture
+                        src={p.previewUrl}
+                        srcSet={p.srcSet}
+                        avifSrcSet={p.avifSrcSet}
+                        alt={p.caption || label}
+                        sizes="(max-width: 760px) 60vw, 34vw"
+                      />
+                    </span>
+                    <span className={s.shotHover} aria-hidden="true">
+                      <span>{label}</span>
+                      {p.category && <span className={s.captionCat}>{p.category}</span>}
+                    </span>
+                  </button>
+                </figure>
+              )
+            })}
           </div>
         ) : (
-          <div className={s.albums}>
+          <div className={s.albums} data-count={Math.min(section.albums.length, 3)}>
             {section.albums.map((a) => (
               <figure key={a.id} className={s.albumCard} data-cat={a.section}>
                 <button
@@ -189,7 +218,7 @@ export function PotikPortfolio({
       </div>
 
       {open && (
-        <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="potik-album-title">
+        <div ref={sheetRef} className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="potik-album-title">
           <div className={s.sheetBar}>
             <button ref={closeBtn} type="button" className={s.btnLine} onClick={closeAlbum}>
               <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.5} />
