@@ -38,6 +38,8 @@ import { FINDER_FONT_VARS } from './vydoshukach/fonts'
 import { ThemeVydoshukach } from './vydoshukach/ThemeVydoshukach'
 import { ROUTE_FONT_VARS } from './marshrut/fonts'
 import { ThemeMarshrut } from './marshrut/ThemeMarshrut'
+import { STREAM_FONT_VARS } from './potik/fonts'
+import { ThemePotik } from './potik/ThemePotik'
 import { TYSHA_FONT_VARS } from './tysha/fonts'
 import {
   ThemeArchive,
@@ -415,6 +417,7 @@ export function SiteRenderer({
     temna: { Component: ThemeTemna, fonts: LAB_FONT_VARS },
     vydoshukach: { Component: ThemeVydoshukach, fonts: FINDER_FONT_VARS },
     marshrut: { Component: ThemeMarshrut, fonts: ROUTE_FONT_VARS },
+    potik: { Component: ThemePotik, fonts: STREAM_FONT_VARS },
   }
   const cardTheme = cardThemes[theme]
   if (cardTheme) {

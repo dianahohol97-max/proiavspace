@@ -495,6 +495,7 @@ export const en: Dictionary = {
     themeTemna: 'Temna kimnata',
     themeVydoshukach: 'Vydoshukach',
     themeMarshrut: 'Marshrut',
+    themePotik: 'Potik',
     heroLegend: 'Hero',
     heroTitle: 'Headline (your name or a tagline)',
     heroSubtitle: 'Subtitle (genre and city)',

@@ -136,6 +136,7 @@ export default async function SiteEditorPage({ params }: { params: { locale: str
     temna: dict.site.themeTemna,
     vydoshukach: dict.site.themeVydoshukach,
     marshrut: dict.site.themeMarshrut,
+    potik: dict.site.themePotik,
   }
 
   return (

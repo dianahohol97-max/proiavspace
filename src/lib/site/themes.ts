@@ -32,6 +32,8 @@ export const THEME_IDS = [
   'temna',
   'vydoshukach',
   'marshrut',
+  // image-stream hero (migration 0075)
+  'potik',
 ] as const
 export type ThemeId = (typeof THEME_IDS)[number]
 export type SiteMode = 'light' | 'night'
@@ -279,6 +281,17 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
       fontDisplay: '"Route Sans", "Route Sans Fallback", Arial, sans-serif',
     },
   },
+  potik: {
+    id: 'potik',
+    tokens: {
+      ...base,
+      // «Потік»: warm off-white, near-black ink (17.9:1), stone hairlines;
+      // the photographs are the only colour.
+      bg: '#f7f6f3', fg: '#111110', muted: '#64625d', accent: '#111110', line: '#e4e2dc',
+      fontDisplay: '"Stream Sans", "Stream Sans Fallback", -apple-system, "Segoe UI", Arial, sans-serif',
+      fontBody: '"Stream Sans", "Stream Sans Fallback", -apple-system, "Segoe UI", Arial, sans-serif',
+    },
+  },
 }
 
 /**
@@ -299,6 +312,7 @@ export const GALLERY_STYLE_OF: Partial<Record<ThemeId, { theme: ThemeId; mode: S
   temna: { theme: 'tysha', mode: 'night' },
   vydoshukach: { theme: 'tysha', mode: 'night' },
   marshrut: { theme: 'povitria', mode: 'light' },
+  potik: { theme: 'galereia', mode: 'light' },
 }
 
 export function resolveTokens(theme: ThemeId, mode: SiteMode): ThemeTokens {
@@ -418,4 +432,5 @@ export const THEME_CATALOG: { value: string; theme: ThemeId; mode: SiteMode }[] 
   { value: 'temna', theme: 'temna', mode: 'night' },
   { value: 'vydoshukach', theme: 'vydoshukach', mode: 'night' },
   { value: 'marshrut', theme: 'marshrut', mode: 'light' },
+  { value: 'potik', theme: 'potik', mode: 'light' },
 ]

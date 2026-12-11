@@ -511,6 +511,7 @@ export const uk = {
     themeTemna: 'Темна кімната',
     themeVydoshukach: 'Видошукач',
     themeMarshrut: 'Маршрут',
+    themePotik: 'Потік',
     heroLegend: 'Головний екран',
     heroTitle: 'Заголовок (наприклад, ваше ім’я або слоган)',
     heroSubtitle: 'Підзаголовок (жанр і місто)',

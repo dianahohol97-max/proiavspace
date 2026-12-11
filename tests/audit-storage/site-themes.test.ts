@@ -14,18 +14,18 @@ import {
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const V2 = ['start', 'nizhnist', 'kontent', 'lyst', 'portret', 'sviato', 'rozvorot', 'indeks', 'paspartu', 'kontakt', 'temna', 'vydoshukach', 'marshrut']
+const V2 = ['start', 'nizhnist', 'kontent', 'lyst', 'portret', 'sviato', 'rozvorot', 'indeks', 'paspartu', 'kontakt', 'temna', 'vydoshukach', 'marshrut', 'potik']
 
 describe('теми сайтів v2', () => {
-  test('усі 13 нових id зареєстровані й є в каталозі редактора', () => {
+  test('усі нові id (13 v2 + «Потік») зареєстровані й є в каталозі редактора', () => {
     for (const id of V2) {
       assert.ok((THEME_IDS as readonly string[]).includes(id), id)
       assert.ok(THEME_CATALOG.some((e) => e.value === id), id)
     }
   })
 
-  test('міграція 0064 дозволяє кожен id каталогу сайту', () => {
-    const sql = readFileSync(join(process.cwd(), 'supabase/migrations/0064_site_themes_v2.sql'), 'utf8')
+  test('остання міграція CHECK тем (0075) дозволяє кожен id каталогу сайту', () => {
+    const sql = readFileSync(join(process.cwd(), 'supabase/migrations/0075_site_theme_potik.sql'), 'utf8')
     for (const entry of THEME_CATALOG) {
       if (entry.value === 'opivnich') continue // stored as tysha + night
       assert.match(sql, new RegExp(`'${entry.value}'`), entry.value)

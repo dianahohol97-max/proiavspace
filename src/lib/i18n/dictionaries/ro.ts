@@ -502,6 +502,7 @@ export const ro: PartialDictionary = {
     themeTemna: 'Temna kimnata',
     themeVydoshukach: 'Vydoshukach',
     themeMarshrut: 'Marshrut',
+    themePotik: 'Potik',
     heroLegend: 'Prima secțiune',
     heroTitle: 'Titlu (numele dumneavoastră sau un slogan)',
     heroSubtitle: 'Subtitlu (gen și oraș)',

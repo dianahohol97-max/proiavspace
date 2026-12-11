@@ -38,7 +38,7 @@ const PAGES = [
   ...[
     'tysha', 'opivnich', 'povitria', 'zhurnal',
     'start', 'nizhnist', 'kontent', 'lyst', 'portret', 'sviato', 'rozvorot',
-    'indeks', 'paspartu', 'kontakt', 'temna', 'vydoshukach', 'marshrut',
+    'indeks', 'paspartu', 'kontakt', 'temna', 'vydoshukach', 'marshrut', 'potik',
   ].map((theme) => `/e2e/themes/${theme}`),
 ]
 

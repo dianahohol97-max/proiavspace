@@ -497,6 +497,7 @@ export const fr: PartialDictionary = {
     themeTemna: 'Temna kimnata',
     themeVydoshukach: 'Vydoshukach',
     themeMarshrut: 'Marshrut',
+    themePotik: 'Potik',
     heroLegend: 'En-tête',
     heroTitle: 'Titre (votre nom ou une accroche)',
     heroSubtitle: 'Sous-titre (spécialité et ville)',
