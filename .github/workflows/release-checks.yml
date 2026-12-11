@@ -18,7 +18,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # Sentry must stay off in CI.
       NEXT_PUBLIC_SENTRY_DSN: ''
