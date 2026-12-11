@@ -663,6 +663,10 @@ export const en: Dictionary = {
     popular: 'Most popular',
     choosePack: 'Choose',
     madeOn: 'Site on proiav',
+    perHour: '/ hour',
+    backToPortfolio: 'Back to portfolio',
+    openAlbum: 'Open album',
+    contactLead: 'Tell me about your date and your idea — I will reply and suggest where to start.',
   },
   settings: {
     title: 'Profile settings',

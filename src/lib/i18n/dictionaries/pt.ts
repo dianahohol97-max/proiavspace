@@ -671,6 +671,10 @@ export const pt: PartialDictionary = {
     popular: 'Mais procurado',
     choosePack: 'Escolher',
     madeOn: 'Site feito com proiav',
+    perHour: '/ hora',
+    backToPortfolio: 'Voltar ao portfólio',
+    openAlbum: 'Abrir álbum',
+    contactLead: 'Conte-me a sua data e a sua ideia — eu respondo e digo por onde começar.',
   },
   settings: {
     title: 'Definições do perfil',

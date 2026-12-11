@@ -96,6 +96,19 @@ export interface PortfolioItem {
   /** Optional camera line, e.g. «35 мм · f/2 · 1/250 · ISO 400» — themes that
    *  show EXIF («Видошукач») print it under the frame; others ignore it. */
   exif?: string
+  /** Optional album (a shoot inside a category, e.g. «Юлія і Сергій»); themes
+   *  with albums («Потік») group by it, others ignore it. */
+  album?: PortfolioAlbumRef
+  /** Marked by the photographer as one of the best: goes to «Усі». */
+  featured?: boolean
+}
+
+export interface PortfolioAlbumRef {
+  id: string
+  title: string
+  /** Free text, e.g. «червень 2026». */
+  date?: string
+  place?: string
 }
 
 /** Portfolio grouped into labeled collections, preserving first-seen order. */
@@ -182,6 +195,10 @@ export interface SiteLabels {
   framesWord?: string
   nextStops?: string
   filterAll?: string
+  perHour?: string
+  backToPortfolio?: string
+  openAlbum?: string
+  contactLead?: string
 }
 
 /** One selectable language in a site's switcher. */

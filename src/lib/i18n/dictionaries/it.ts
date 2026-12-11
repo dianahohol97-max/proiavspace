@@ -665,6 +665,10 @@ export const it: PartialDictionary = {
     popular: 'Il più richiesto',
     choosePack: 'Scegli',
     madeOn: 'Sito creato con proiav',
+    perHour: '/ ora',
+    backToPortfolio: 'Torna al portfolio',
+    openAlbum: 'Apri l’album',
+    contactLead: 'Raccontami la tua data e la tua idea: ti rispondo e ti dico da dove iniziare.',
   },
   settings: {
     title: 'Impostazioni del profilo',

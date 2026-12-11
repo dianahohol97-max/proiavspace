@@ -1,0 +1,233 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { photoCount } from '../PortfolioAlbums'
+import { Picture } from '../motion/Picture'
+import { ratioOf, type CardAlbum, type CardSection, type Photo } from '../card/data'
+import s from './Stream.module.css'
+
+const PotikLightbox = dynamic(() => import('./PotikLightbox'), { ssr: false })
+
+export interface PotikPortfolioLabels {
+  all: string
+  /** «{n} фото» template. */
+  photos: string
+  locale?: string
+  back: string
+  openAlbum: string
+}
+
+const HASH = '#album-'
+
+/**
+ * «Потік» portfolio: «Усі» is the photographer's best frames (at most 15);
+ * every other tab is a section (Весілля, Love story, Хрещення…) shown as album
+ * covers. An album opens as a full-screen sheet at #album-<id> — the link can
+ * be shared, Back and Esc close it — with every frame of the shoot; a frame
+ * opens full screen. Without JS the best frames are what shows.
+ *
+ * Hero direction links ([data-portfolio-tab]) switch the tab too.
+ */
+export function PotikPortfolio({
+  best,
+  sections,
+  labels,
+  fallbackAlt,
+}: {
+  best: Photo[]
+  sections: CardSection[]
+  labels: PotikPortfolioLabels
+  fallbackAlt: string
+}) {
+  const [tab, setTab] = useState('')
+  const [open, setOpen] = useState<CardAlbum | null>(null)
+  const [frame, setFrame] = useState<number | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  const closeBtn = useRef<HTMLButtonElement>(null)
+
+  const albumById = useCallback(
+    (id: string) => {
+      for (const sec of sections) for (const a of sec.albums) if (a.id === id) return a
+      return null
+    },
+    [sections]
+  )
+
+  // The address is the source of truth: #album-<id> opens, anything else closes.
+  useEffect(() => {
+    const sync = () => {
+      const h = decodeURIComponent(window.location.hash)
+      const album = h.startsWith(HASH) ? albumById(h.slice(HASH.length)) : null
+      setOpen(album)
+      if (album) setTab(album.section)
+      else setFrame(null)
+    }
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [albumById])
+
+  // Direction links on the first screen pick the section.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('[data-portfolio-tab]')
+      const value = link?.getAttribute('data-portfolio-tab')
+      if (value && sections.some((x) => x.label === value)) setTab(value)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [sections])
+
+  const openAlbum = (album: CardAlbum, from: HTMLElement) => {
+    opener.current = from
+    window.history.pushState({ potikAlbum: album.id }, '', `${HASH}${encodeURIComponent(album.id)}`)
+    setOpen(album)
+  }
+
+  const closeAlbum = useCallback(() => {
+    if ((window.history.state as { potikAlbum?: string } | null)?.potikAlbum) window.history.back()
+    else {
+      // Opened from a shared link: there is no page of ours to go back to.
+      window.history.replaceState(null, '', '#portfolio')
+      setOpen(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) {
+      opener.current?.focus({ preventScroll: true })
+      return
+    }
+    closeBtn.current?.focus({ preventScroll: true })
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && frame === null) closeAlbum()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, frame, closeAlbum])
+
+  const section = sections.find((x) => x.label === tab)
+  const meta = (a: CardAlbum) => [a.date, a.place].filter(Boolean).join(' · ')
+
+  return (
+    <>
+      {sections.length > 1 && (
+        <div className={s.tabs} role="group" aria-controls="stream-grid">
+          {[{ label: '', text: labels.all }, ...sections.map((x) => ({ label: x.label, text: x.label }))].map((t) => (
+            <button
+              key={t.label || '_all'}
+              type="button"
+              aria-pressed={tab === t.label}
+              className={`${s.tab} ${tab === t.label ? s.tabOn : ''}`}
+              onClick={() => setTab(t.label)}
+            >
+              {t.text}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div id="stream-grid">
+        {!section ? (
+          <div className={s.grid}>
+            {best.map((p) => (
+              <figure key={p.id} className={s.shot} data-cat={p.category ?? ''}>
+                <div className={s.shotImg} style={{ '--r': ratioOf(p) } as React.CSSProperties}>
+                  <Picture
+                    src={p.previewUrl}
+                    srcSet={p.srcSet}
+                    avifSrcSet={p.avifSrcSet}
+                    alt={p.caption || p.category || fallbackAlt}
+                    sizes="(max-width: 760px) 46vw, (max-width: 1100px) 46vw, 31vw"
+                  />
+                </div>
+                {(p.album?.title || p.caption) && (
+                  <figcaption className={s.caption}>
+                    <span>{p.album?.title || p.caption}</span>
+                    {p.category && <span className={s.captionCat}>{p.category}</span>}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div className={s.albums}>
+            {section.albums.map((a) => (
+              <figure key={a.id} className={s.albumCard} data-cat={a.section}>
+                <button
+                  type="button"
+                  className={s.albumOpen}
+                  aria-label={`${labels.openAlbum}: ${a.title}`}
+                  onClick={(e) => openAlbum(a, e.currentTarget)}
+                >
+                  <span className={s.albumCover}>
+                    <Picture
+                      src={a.cover.previewUrl}
+                      srcSet={a.cover.srcSet}
+                      alt={a.title}
+                      sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw"
+                    />
+                  </span>
+                </button>
+                <figcaption className={s.albumText}>
+                  <span className={s.albumTitle}>{a.title}</span>
+                  <span className={s.albumMeta}>
+                    {[meta(a), photoCount(a.photos.length, labels)].filter(Boolean).join(' · ')}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {open && (
+        <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="potik-album-title">
+          <div className={s.sheetBar}>
+            <button ref={closeBtn} type="button" className={s.btnLine} onClick={closeAlbum}>
+              <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.5} />
+              {labels.back}
+            </button>
+            <span className={s.sheetCount}>{photoCount(open.photos.length, labels)}</span>
+          </div>
+          <div className={s.sheetBody}>
+            <header className={s.sheetHead}>
+              <span className={s.label}>{open.section}</span>
+              <h2 id="potik-album-title" className={s.sheetTitle}>
+                {open.title}
+              </h2>
+              {meta(open) && <p className={s.sheetMeta}>{meta(open)}</p>}
+            </header>
+            <div className={s.sheetGrid}>
+              {open.photos.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={s.sheetShot}
+                  style={{ '--r': ratioOf(p) } as React.CSSProperties}
+                  aria-label={p.caption || open.title}
+                  onClick={() => setFrame(i)}
+                >
+                  <Picture
+                    src={p.previewUrl}
+                    srcSet={p.srcSet}
+                    alt={p.caption || open.title}
+                    sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+          {frame !== null && <PotikLightbox photos={open.photos} index={frame} onClose={() => setFrame(null)} />}
+        </div>
+      )}
+    </>
+  )
+}

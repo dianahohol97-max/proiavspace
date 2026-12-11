@@ -1,17 +1,21 @@
 /**
- * «Потік» type: Inter (OFL, variable weight) — the neutral grotesk of the
- * image-stream hero — for everything: medium weight, tight tracking for
- * headings, regular for text. Self-hosted in /public/fonts/potik (Cyrillic
- * 19 KB, Latin 48 KB, Latin Ext 85 KB, split by unicode-range so a page loads
- * only what it uses), declared in Stream.module.css with a metric-matched
- * fallback; the Cyrillic file is preloaded by ThemePotik.
+ * «Потік» type: Spectral Light (OFL, Production Type) for the name and the
+ * headings — a quiet book serif with real Cyrillic, set large and light, so
+ * the page reads like a printed album — and Inter (OFL, variable) for text
+ * and controls. Self-hosted in /public/fonts/potik, split by unicode-range so
+ * a page loads only what it uses; declared in Stream.module.css with
+ * metric-matched fallbacks; the Cyrillic files are preloaded by ThemePotik.
  */
-export const STREAM_FONT_URL = '/fonts/potik/inter-cyrillic-wght-normal.woff2'
+export const STREAM_FONT_URLS = [
+  '/fonts/potik/spectral-cyrillic-300-normal.woff2',
+  '/fonts/potik/inter-cyrillic-wght-normal.woff2',
+] as const
 
-const INTER = '"Stream Sans", "Stream Sans Fallback", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif'
+const SERIF = '"Stream Serif", "Stream Serif Fallback", Georgia, "Times New Roman", serif'
+const SANS = '"Stream Sans", "Stream Sans Fallback", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif'
 
 export const STREAM_FONT_VARS = {
-  '--site-font-display': INTER,
-  '--site-font-body': INTER,
-  '--site-font-label': INTER,
+  '--site-font-display': SERIF,
+  '--site-font-body': SANS,
+  '--site-font-label': SANS,
 } as const

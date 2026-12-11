@@ -62,6 +62,10 @@ export function siteLabelsFromDict(dict: Dictionary, locale: string): SiteLabels
     after: p.after,
     howToPrepare: p.howToPrepare,
     compareRetouch: p.compareRetouch,
+    perHour: p.perHour,
+    backToPortfolio: p.backToPortfolio,
+    openAlbum: p.openAlbum,
+    contactLead: p.contactLead,
   }
 }
 

@@ -12,6 +12,8 @@ export interface PricingItem {
   includes: string[]
   /** Highlighted as «найчастіше обирають» (themes that support it). */
   featured?: boolean
+  /** 'hour': the price is per hour and themes add «/ год» in the page language. */
+  unit?: 'session' | 'hour'
 }
 
 /** One step of the «Як ми працюємо» block. */
@@ -245,6 +247,7 @@ export function parseSiteContent(value: unknown): SiteContent {
               ? [i.description]
               : [],
           ...(i.featured === true ? { featured: true } : {}),
+          ...(i.unit === 'hour' ? { unit: 'hour' as const } : {}),
         }))
         .filter((i) => i.name),
     },

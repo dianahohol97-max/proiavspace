@@ -1,8 +1,4 @@
-'use client'
-
-import { m } from 'motion/react'
-import { Check, Star } from 'lucide-react'
-import { useStill } from '../motion/useStill'
+import { Check } from 'lucide-react'
 import { PackCta } from '../tysha/PackCta'
 import s from './Stream.module.css'
 
@@ -11,54 +7,51 @@ export interface PotikPack {
   price: string
   includes: string[]
   featured?: boolean
+  unit?: 'session' | 'hour'
 }
 
 /** «від 2 000 ₴ / год» → small «від», large «2 000 ₴», small «/ год». */
-function splitPrice(price: string): { before: string; main: string; after: string } {
+export function splitPrice(price: string, perHour?: string): { before: string; main: string; after: string } {
   const [head, ...rest] = price.split(' / ')
   const match = head.match(/^(\D*?)(\d.*)$/)
   return {
     before: match ? match[1].trim() : '',
     main: match ? match[2] : head,
-    after: rest.length ? `/ ${rest.join(' / ')}` : '',
+    after: rest.length ? `/ ${rest.join(' / ')}` : (perHour ?? ''),
   }
 }
 
 /**
- * «Потік» packages, after the tilted three-card pricing pattern: the popular
- * package stands forward in the middle (raised, ink border, star badge), the
- * two others turn slightly towards it on wide screens. The final layout is
- * pure CSS (Stream.module.css, `.tiers`), so it is the same without JS; the
- * spring rise as the cards enter is the only motion, and it is skipped under
- * reduced motion.
+ * «Потік» packages: as many as the photographer has (one to six), in an even
+ * row centred under the heading. A price per session or per hour («/ год» in
+ * the page language); «Найчастіше обирають» only on the package the
+ * photographer marked, nothing is marked by default.
  */
 export function PotikPricing({
   packs,
   bookHref,
   popularLabel,
   chooseLabel,
+  perHourLabel,
 }: {
   packs: PotikPack[]
   bookHref: string
   popularLabel: string
   chooseLabel: string
+  perHourLabel: string
 }) {
-  const still = useStill()
-  const three = packs.length === 3
-
   return (
-    <div className={`${s.tiers} ${three ? s.tiersThree : ''}`}>
-      {packs.map((pack, i) => {
-        const price = pack.price ? splitPrice(pack.price) : null
-        const side = three ? (i === 0 ? 'left' : i === 2 ? 'right' : 'middle') : 'flat'
-        const body = (
-          <article className={`${s.tier} ${pack.featured ? s.tierPopular : ''}`}>
-            {pack.featured && (
-              <p className={s.tierBadge}>
-                <Star aria-hidden="true" size={14} fill="currentColor" strokeWidth={0} />
-                {popularLabel}
-              </p>
-            )}
+    <div className={s.tiers} style={{ '--n': Math.min(packs.length, 4) } as React.CSSProperties}>
+      {packs.map((pack) => {
+        const price = pack.price ? splitPrice(pack.price, pack.unit === 'hour' ? perHourLabel : undefined) : null
+        return (
+          <article
+            key={pack.name}
+            className={`${s.tier} ${pack.featured ? s.tierPopular : ''}`}
+            data-pack={pack.name}
+            data-popular={pack.featured ? '' : undefined}
+          >
+            {pack.featured && <p className={s.tierBadge}>{popularLabel}</p>}
             <h3 className={s.tierName}>{pack.name}</h3>
             {price && (
               <p className={s.tierPrice}>
@@ -71,34 +64,16 @@ export function PotikPricing({
               <ul className={s.tierList}>
                 {pack.includes.map((line) => (
                   <li key={line}>
-                    <Check aria-hidden="true" size={16} strokeWidth={2} />
+                    <Check aria-hidden="true" size={16} strokeWidth={1.5} />
                     <span>{line}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <hr className={s.tierRule} />
             <PackCta pack={pack.name} href={bookHref} className={pack.featured ? s.btn : s.btnLine}>
               {chooseLabel}
             </PackCta>
           </article>
-        )
-        return (
-          <div key={pack.name} className={s.tierSlot} data-pack={pack.name} data-side={side} data-popular={pack.featured ? '' : undefined}>
-            {still ? (
-              body
-            ) : (
-              <m.div
-                initial={{ y: 50 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ type: 'spring', stiffness: 100, damping: 30, delay: 0.15 + i * 0.08 }}
-                style={{ height: '100%' }}
-              >
-                {body}
-              </m.div>
-            )}
-          </div>
         )
       })}
     </div>

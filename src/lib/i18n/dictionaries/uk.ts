@@ -680,6 +680,10 @@ export const uk = {
     popular: 'Найчастіше обирають',
     choosePack: 'Обрати',
     madeOn: 'Сайт на проЯв',
+    perHour: '/ год',
+    backToPortfolio: 'До портфоліо',
+    openAlbum: 'Відкрити альбом',
+    contactLead: 'Розкажіть про вашу дату й ідею — відповім і підкажу, з чого почати.',
   },
   settings: {
     title: 'Налаштування профілю',

@@ -1,6 +1,6 @@
 import type { SiteContent } from './content'
 import type { ThemeId, SiteMode } from './themes'
-import type { PortfolioItem } from '@/components/site/SiteRenderer'
+import type { PortfolioAlbumRef, PortfolioItem } from '@/components/site/SiteRenderer'
 
 /**
  * Filled demo content for the public «Теми» showcase — one realistic sample
@@ -224,6 +224,43 @@ function phs(
         : {}),
   }
 }
+
+/** «Потік» demo frame: 480/1080 px WebP copies in /public/themes/potik, the original as the largest. */
+function pk(
+  id: string,
+  key: string,
+  original: string,
+  [width, height]: [number, number],
+  category: string,
+  caption: string,
+  album?: PortfolioAlbumRef,
+  featured = false
+): PortfolioItem {
+  const base = `/themes/potik/${key}`
+  return {
+    id,
+    previewUrl: `${base}-1080.webp`,
+    visible: true,
+    category,
+    caption,
+    width,
+    height,
+    srcSet: `${base}-480.webp 480w, ${base}-1080.webp 1080w, /${original} ${width}w`,
+    ...(album ? { album } : {}),
+    ...(featured ? { featured: true } : {}),
+  }
+}
+const AYuliaSerhii: PortfolioAlbumRef = { id: 'yulia-serhii', title: 'Юлія і Сергій', date: 'серпень 2026', place: 'Карпати' }
+const AOlenaMark: PortfolioAlbumRef = { id: 'olena-mark', title: 'Олена і Марк', date: 'жовтень 2026', place: 'Львів' }
+const ASofiaDenys: PortfolioAlbumRef = { id: 'sofia-denys', title: 'Софія і Денис', date: 'червень 2026', place: 'Ботанічний сад' }
+const AMariaOstap: PortfolioAlbumRef = { id: 'maria-ostap', title: 'Марія і Остап', date: 'вересень 2026', place: 'Чорногора' }
+const AHnatiuk: PortfolioAlbumRef = { id: 'hnatiuk', title: 'Родина Гнатюк', date: 'липень 2026', place: 'Брюховичі' }
+const APiknik: PortfolioAlbumRef = { id: 'piknik', title: 'Пікнік у саду', date: 'травень 2026', place: 'Винники' }
+const ANedilia: PortfolioAlbumRef = { id: 'nedilia', title: 'Неділя в полі', date: 'серпень 2026', place: 'Пустомити' }
+const AChervone: PortfolioAlbumRef = { id: 'chervone', title: 'Червоне світло', date: 'листопад 2026', place: 'студія' }
+const AKostium: PortfolioAlbumRef = { id: 'kostium', title: 'Червоний костюм', date: 'квітень 2026', place: 'Старе місто' }
+const AMaisternia: PortfolioAlbumRef = { id: 'maisternia', title: 'Майстерня', date: 'березень 2026', place: 'Львів' }
+const ATramvai: PortfolioAlbumRef = { id: 'tramvai', title: 'Місто у вікні', date: 'зима 2026', place: 'Львів' }
 
 type Hero = SiteContent['hero']
 type Contact = SiteContent['contact']
@@ -1370,49 +1407,89 @@ export const THEME_DEMOS: ThemeDemo[] = [
       },
       about: {
         text: 'Я знімаю так, ніби мене немає поруч: без «станьте тут», з увагою до світла, рук і поглядів. Після зйомки ви отримуєте не пачку файлів, а історію, яку хочеться гортати знову.',
-        imageId: '',
+        imageId: '55',
       },
       terms: {
-        prepayment: '30% при бронюванні',
+        prepayment: '30% при бронюванні, решта — у день зйомки',
         delivery: '30 кадрів за 3 дні, уся зйомка — за 3 тижні',
-        travel: 'Львів і область — без доплат',
-        bring: 'зручний одяг і бажання гуляти',
+        travel: 'Львів і область — без доплат, далі — за домовленістю',
+        bring: 'зручне взуття, улюблені речі й бажання гуляти',
       },
       testimonials: {
         items: [
-          { names: 'Соломія і Андрій', text: 'Ми відкрили галерею й гортали її годину без зупинки. Кожен кадр — наш день, яким ми його відчували.', photoId: '' },
-          { names: 'Родина Гнатюк', text: 'Діти забули про камеру за п’ять хвилин. Марта зловила все, що ми хотіли запам’ятати.', photoId: '' },
+          { names: 'Соломія і Андрій', text: 'Ми відкрили галерею й гортали її годину без зупинки. Кожен кадр — наш день, яким ми його відчували.', photoId: '11' },
+          { names: 'Родина Гнатюк', text: 'Діти забули про камеру за п’ять хвилин. Марта зловила все, що ми хотіли запам’ятати.', photoId: '23' },
+          { names: 'Софія і Денис', text: 'Боялися, що будемо скуті, а вийшла просто прогулянка, після якої лишилися найкращі фото нас двох.', photoId: '14' },
         ],
       },
       pricing: {
         items: [
+          { name: 'Година', price: '2 500 ₴', unit: 'hour', includes: ['одна локація', '40+ кадрів у ретуші', 'галерея за 7 днів'] },
           { name: 'Love story', price: 'від 5 000 ₴', includes: ['2 години', 'дві локації', '80 кадрів'] },
-          {
-            name: 'Весільний день',
-            price: 'від 28 000 ₴',
-            includes: ['до 10 годин', 'репортаж і портрети', '500+ кадрів', 'онлайн-галерея для гостей'],
-            featured: true,
-          },
           { name: 'Сімейна прогулянка', price: 'від 4 000 ₴', includes: ['1.5 години', 'на природі або вдома', '60 кадрів'] },
+          { name: 'Весільний день', price: '3 000 ₴', unit: 'hour', includes: ['від 6 годин', 'репортаж і портрети', 'онлайн-галерея для гостей'] },
         ],
       },
       contact: { email: 'marta@example.com', phone: '+380 67 555 12 34', instagram: '@marta.svitlo', telegram: 'marta_svitlo', bookingUrl: '' },
     }),
-    // Demo frames from the other theme sets; each has a light copy (480/828 px)
-    // that feeds the corridor.
+    // Five sections with albums (public/themes/potik: 480/1080 px copies of
+    // frames from the other demo sets); 14 marked as the best go to «Усі».
     portfolio: [
-      pht('1', 24, 'Весілля', 'Червоні дахи', [2000, 1335], true),
-      phn('2', '/themes/27', 'Весілля', 'Іскри', [1333, 2000]),
-      pht('3', 26, 'Весілля', 'Перший танець', [2000, 1335], 'sheet'),
-      phn('4', '/themes/28', 'Весілля', 'Щасливі', [1333, 2000]),
-      pht('5', 30, 'Сімейні', 'Остання година сонця', [2000, 1374], 'sheet'),
-      phs('6', '11', 'Love story', 'Сад', [1333, 2000], 'small'),
-      pht('7', 44, 'Love story', 'Вузька вулиця', [1333, 2000], 'sheet'),
-      phn('8', '/themes/29', 'Весілля', 'Вогні', [1333, 2000]),
-      pht('9', 50, 'Love story', 'Трамвай', [2000, 1334], 'sheet'),
-      pht('10', 46, 'Сімейні', 'Тінь і світло', [1333, 2000], 'sheet'),
-      pht('11', 25, 'Весілля', 'Коридор із вогнів', [2000, 1333], 'sheet'),
-      pht('12', 37, 'Love story', 'Червоне світло', [2000, 1333], 'sheet'),
+      pk('1', 't07', 'themes/07.webp', [2000, 1335], 'Весілля', 'Перший погляд', AYuliaSerhii, true),
+      pk('2', 't01', 'themes/01.webp', [2000, 1335], 'Весілля', 'Біля старого паркану', AYuliaSerhii),
+      pk('3', 't15', 'themes/15.webp', [2000, 1335], 'Весілля', 'Дорога вниз', AYuliaSerhii, true),
+      pk('4', 't12', 'themes/12.webp', [2000, 1335], 'Весілля', 'Червоний дім на пагорбі', AYuliaSerhii),
+      pk('5', 't18', 'themes/18.webp', [1335, 2000], 'Весілля', 'Тільки ми', AYuliaSerhii),
+      pk('6', 't04', 'themes/04.webp', [2000, 1335], 'Весілля', 'Дорога додому', AYuliaSerhii),
+      pk('7', 't24', 'themes/24.webp', [2000, 1335], 'Весілля', 'Червоні дахи', AYuliaSerhii),
+      pk('8', 't20', 'themes/20.webp', [2000, 1335], 'Весілля', 'Удвох', AYuliaSerhii),
+      pk('9', 't27', 'themes/27.webp', [1333, 2000], 'Весілля', 'Іскри', AOlenaMark, true),
+      pk('10', 't25', 'themes/25.webp', [2000, 1333], 'Весілля', 'Коридор із вогнів', AOlenaMark),
+      pk('11', 't26', 'themes/26.webp', [2000, 1335], 'Весілля', 'Перший танець', AOlenaMark, true),
+      pk('12', 't28', 'themes/28.webp', [1333, 2000], 'Весілля', 'Щасливі', AOlenaMark),
+      pk('13', 't29', 'themes/29.webp', [1333, 2000], 'Весілля', 'Сукня в іскрах', AOlenaMark),
+      pk('14', 's01', 'showcase/01.webp', [1333, 2000], 'Love story', 'Ліс після дощу', ASofiaDenys, true),
+      pk('15', 's03', 'showcase/03.webp', [1333, 2000], 'Love story', 'Липневе світло', ASofiaDenys),
+      pk('16', 's11', 'showcase/11.webp', [1333, 2000], 'Love story', 'Під яблунею', ASofiaDenys),
+      pk('17', 's05', 'showcase/05.webp', [2000, 1335], 'Love story', 'Полонина', ASofiaDenys, true),
+      pk('18', 't02', 'themes/02.webp', [2000, 1335], 'Love story', 'Вітер у горах', AMariaOstap),
+      pk('19', 't03', 'themes/03.webp', [2000, 1335], 'Love story', 'Удвох', AMariaOstap),
+      pk('20', 't13', 'themes/13.webp', [1335, 2000], 'Love story', 'Серед трав', AMariaOstap, true),
+      pk('21', 't19', 'themes/19.webp', [1335, 2000], 'Love story', 'На дорозі', AMariaOstap),
+      pk('22', 't05', 'themes/05.webp', [2000, 1335], 'Love story', 'Під горами', AMariaOstap),
+      pk('23', 'p08', 'themes/povitria/web/08-2000.webp', [2000, 2756], 'Сімейні', 'Утрьох', AHnatiuk, true),
+      pk('24', 'p01', 'themes/povitria/web/01-2000.webp', [2000, 1335], 'Сімейні', 'Простір', AHnatiuk),
+      pk('25', 'p09', 'themes/povitria/web/09-2000.webp', [2000, 2997], 'Сімейні', 'Вище неба', AHnatiuk),
+      pk('26', 'p10', 'themes/povitria/web/10-2000.webp', [2000, 3000], 'Сімейні', 'Золота година', AHnatiuk),
+      pk('27', 'p14', 'themes/povitria/web/14-2000.webp', [2000, 1333], 'Сімейні', 'Обійми', AHnatiuk, true),
+      pk('28', 'p04', 'themes/povitria/web/04-2000.webp', [2000, 1333], 'Сімейні', 'Пікнік', APiknik),
+      pk('29', 'p05', 'themes/povitria/web/05-2000.webp', [2000, 1333], 'Сімейні', 'Полуниці', APiknik),
+      pk('30', 'p06', 'themes/povitria/web/06-2000.webp', [2000, 1334], 'Сімейні', 'Усі разом', APiknik),
+      pk('31', 'p15', 'themes/povitria/web/15-2000.webp', [2000, 1333], 'Сімейні', 'Сміх', APiknik),
+      pk('32', 'p16', 'themes/povitria/web/16-2000.webp', [2000, 1333], 'Сімейні', 'Поле', APiknik),
+      pk('33', 's14', 'showcase/14.webp', [1333, 2000], 'Сімейні', 'На татових плечах', ANedilia, true),
+      pk('34', 's04', 'showcase/04.webp', [1333, 2000], 'Сімейні', 'Неділя в полі', ANedilia),
+      pk('35', 's07', 'showcase/07.webp', [1333, 2000], 'Сімейні', 'Перше літо', ANedilia),
+      pk('36', 's09', 'showcase/09.webp', [1333, 2000], 'Сімейні', 'Велика родина', ANedilia),
+      pk('37', 't37', 'themes/37.webp', [2000, 1333], 'Індивідуальні', 'Червоне світло', AChervone, true),
+      pk('38', 't35', 'themes/35.webp', [1333, 2000], 'Індивідуальні', 'У русі', AChervone),
+      pk('39', 't36', 'themes/36.webp', [1500, 2000], 'Індивідуальні', 'Вогні міста', AChervone),
+      pk('40', 't38', 'themes/38.webp', [1416, 2000], 'Індивідуальні', 'Бурштин', AChervone),
+      pk('41', 't39', 'themes/39.webp', [1600, 2000], 'Індивідуальні', 'Вікно у вечір', AChervone),
+      pk('42', 't40', 'themes/40.webp', [1500, 2000], 'Індивідуальні', 'Пауза', AKostium, true),
+      pk('43', 't41', 'themes/41.webp', [1333, 2000], 'Індивідуальні', 'Погляд', AKostium),
+      pk('44', 't43', 'themes/43.webp', [1333, 2000], 'Індивідуальні', 'Сходи', AKostium),
+      pk('45', 't47', 'themes/47.webp', [1333, 2000], 'Індивідуальні', 'Вулиця', AKostium),
+      pk('46', 't48', 'themes/48.webp', [1333, 2000], 'Індивідуальні', 'Тінь', AKostium),
+      pk('47', 't33', 'themes/33.webp', [1333, 2000], 'Арт-проєкти', 'Біла троянда', AMaisternia, true),
+      pk('48', 't32', 'themes/32.webp', [1333, 2000], 'Арт-проєкти', 'Перший мазок', AMaisternia),
+      pk('49', 't34', 'themes/34.webp', [1126, 2000], 'Арт-проєкти', 'Готова робота', AMaisternia),
+      pk('50', 't52', 'themes/52.webp', [2000, 1334], 'Арт-проєкти', 'Трамвай', ATramvai, true),
+      pk('51', 't50', 'themes/50.webp', [2000, 1334], 'Арт-проєкти', 'Пасажири', ATramvai),
+      pk('52', 't51', 'themes/51.webp', [2000, 1334], 'Арт-проєкти', 'Дорога', ATramvai),
+      pk('53', 't53', 'themes/53.webp', [2000, 1334], 'Арт-проєкти', 'Відблиски', ATramvai),
+      pk('54', 't54', 'themes/54.webp', [2000, 1334], 'Арт-проєкти', 'Рух', ATramvai),
+      pk('55', 'p21', 'themes/povitria/web/21-2000.webp', [2000, 3008], '', 'Марта'),
     ],
   },
   {

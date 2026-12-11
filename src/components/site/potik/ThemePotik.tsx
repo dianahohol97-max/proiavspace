@@ -1,15 +1,17 @@
 import type { SiteContent } from '@/lib/site/content'
 import { BASE_URL } from '@/lib/seo/site'
+import { Backpack, Camera, Clock, Instagram, Mail, MapPin, Phone, Quote, Send, Wallet } from 'lucide-react'
 import { ImageStreamHero, type StreamImage } from '@/components/ui/image-stream-hero'
 import type { LeadFormLabels } from '../LeadForm'
 import type { BookingNav, LangSwitch, PortfolioItem, SiteLabels } from '../SiteRenderer'
 import { MotionRoot } from '../motion/lazy'
 import { Picture } from '../motion/Picture'
-import { ContactLinks, FilterBar, GiftsBlock, TermsBlock } from '../card/blocks'
-import { buildCard, mergeSkin, ratioOf } from '../card/data'
+import { GiftsBlock } from '../card/blocks'
+import { buildCard, mergeSkin, ratioOf, type CardContactLink } from '../card/data'
 import { CardLeadForm, CardNav } from '../card/islands'
 import chrome from '../card/Chrome.module.css'
-import { STREAM_FONT_URL } from './fonts'
+import { STREAM_FONT_URLS } from './fonts'
+import { PotikPortfolio } from './PotikPortfolio'
 import { PotikPricing } from './PotikPricing'
 import s from './Stream.module.css'
 
@@ -19,17 +21,22 @@ function lightSrc(p: PortfolioItem): string | null {
   return first || p.previewUrl
 }
 
+const TERM_ICON = { prepayment: Wallet, delivery: Clock, travel: MapPin, bring: Backpack } as const
+const CONTACT_ICON: Record<CardContactLink['kind'], typeof Phone> = { phone: Phone, telegram: Send, instagram: Instagram, email: Mail }
+/** Corridor cards in the same soft corners as the rest of the page. */
+const CORRIDOR = { cardRadius: 0.9 }
+
 /**
- * «Потік» — the work comes first. On the first screen the photographer's own
+ * «Потік» — the work comes first. On the first screen the photographer's best
  * frames ride out of the vanishing point along two mirrored rails (the image
- * stream hero, src/components/ui/image-stream-hero.tsx), the name above, the
- * booking below. The rest is the same quiet system: Inter in medium weight
- * with tight tracking, a warm off-white, hairlines and soft 12 px corners, so
- * the photographs stay the only colour on the page.
+ * stream hero, src/components/ui/image-stream-hero.tsx), the name above in a
+ * light book serif (Spectral), the booking below. The rest is one quiet
+ * system, like a printed album: Spectral for names and headings, Inter for
+ * text, a warm off-white, hairlines, 10 px controls and 14 px pictures, so the
+ * photographs stay the only colour on the page.
  *
- * Effects: the corridor itself (pure CSS keyframes, paused under reduced
- * motion); a slow lift of frames on hover; packages as three tilted cards
- * with the popular one forward (PotikPricing).
+ * Portfolio: «Усі» = the best frames; sections with albums (PotikPortfolio).
+ * Packages: any number, per session or per hour (PotikPricing).
  */
 export function ThemePotik({
   content,
@@ -54,12 +61,13 @@ export function ThemePotik({
 }) {
   const card = buildCard({ content, displayName, portfolio, labels, leadForm: !!leadForm, bookingNav, gridMax: 12 })
   const { brand, title, portrait, bookHref, reviews, packs, L } = card
+  const sectionNames = new Set(card.sections.map((x) => x.label))
   const skin = mergeSkin(chrome, s)
   const book = L.bookDate
 
   // The corridor runs on the photographer's own frames (decorative: the
   // portfolio below carries the alt texts).
-  const stream: StreamImage[] = card.photos
+  const stream: StreamImage[] = [...card.best, ...card.photos.filter((p) => !card.best.includes(p))]
     .map((p) => lightSrc(p))
     .filter((src): src is string => !!src)
     .slice(0, 12)
@@ -92,7 +100,15 @@ export function ThemePotik({
         {card.directions.length > 0 && (
           <ul className={s.directions} data-card="directions">
             {card.directions.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d}>
+                {sectionNames.has(d) ? (
+                  <a href="#portfolio" className={s.chip} data-portfolio-tab={d}>
+                    {d}
+                  </a>
+                ) : (
+                  <span className={s.chip}>{d}</span>
+                )}
+              </li>
             ))}
           </ul>
         )}
@@ -105,7 +121,9 @@ export function ThemePotik({
 
   return (
     <MotionRoot>
-      <link rel="preload" href={STREAM_FONT_URL} as="font" type="font/woff2" crossOrigin="anonymous" />
+      {STREAM_FONT_URLS.map((href) => (
+        <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+      ))}
       <div className={s.root}>
         <CardNav
           skin={skin}
@@ -123,7 +141,7 @@ export function ThemePotik({
         {/* ---- 1. first screen: the image stream ---- */}
         <header id="top" className={s.heroFrame}>
           {stream.length >= 3 ? (
-            <ImageStreamHero images={stream} className={s.hero} axis={52}>
+            <ImageStreamHero images={stream} className={s.hero} axis={52} path={CORRIDOR}>
               {heroCopy}
             </ImageStreamHero>
           ) : (
@@ -131,78 +149,116 @@ export function ThemePotik({
           )}
         </header>
 
-        {/* ---- 2. portfolio ---- */}
-        {card.grid.length > 0 && (
+        {/* ---- 2. portfolio: the best, then sections with albums ---- */}
+        {card.best.length > 0 && (
           <section id="portfolio" className={`${s.section} ${s.wrap}`}>
-            {head(labels.portfolio, labels.selectedWork ?? labels.portfolio)}
-            <FilterBar card={card} gridId="stream-grid" s={s} />
-            <div id="stream-grid" className={s.grid}>
-              {card.grid.map((p) => (
-                <figure key={p.id} className={s.shot} data-cat={p.category ?? ''}>
-                  <div className={s.shotImg} style={{ '--r': ratioOf(p) } as React.CSSProperties}>
-                    <Picture
-                      src={p.previewUrl}
-                      srcSet={p.srcSet}
-                      avifSrcSet={p.avifSrcSet}
-                      alt={p.caption || p.category || title}
-                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw"
-                    />
-                  </div>
-                  {(p.caption || p.category) && (
-                    <figcaption className={s.caption}>
-                      <span>{p.caption || p.category}</span>
-                      {p.caption && p.category && <span className={s.captionCat}>{p.category}</span>}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
+            {head(labels.portfolio, labels.portfolio)}
+            <PotikPortfolio
+              best={card.best}
+              sections={card.sections}
+              fallbackAlt={title}
+              labels={{
+                all: L.filterAll,
+                photos: labels.photos,
+                locale: labels.locale,
+                back: labels.backToPortfolio ?? labels.portfolio,
+                openAlbum: labels.openAlbum ?? labels.viewSeries,
+              }}
+            />
           </section>
         )}
 
         {/* ---- 3. packages + terms ---- */}
         {packs.length > 0 && (
           <section id="pricing" className={`${s.section} ${s.wrap}`}>
-            <div className={s.sectionHeadCenter}>{head(labels.pricing, labels.pricing)}</div>
+            {head(labels.pricing, labels.pricing)}
             <PotikPricing
               packs={packs}
               bookHref={bookHref}
               popularLabel={L.popular}
               chooseLabel={L.choosePack}
+              perHourLabel={labels.perHour ?? '/ год'}
             />
-            <TermsBlock card={card} s={s} />
+            {card.terms.length > 0 && (
+              <div className={s.terms}>
+                <h3 className={s.termsTitle}>{L.termsTitle}</h3>
+                <ol className={s.termsList}>
+                  {card.terms.map((t, i) => {
+                    const Icon = TERM_ICON[t.key]
+                    return (
+                      <li key={t.key} className={s.termsItem}>
+                        <span className={s.termsNum}>{String(i + 1).padStart(2, '0')}</span>
+                        <Icon aria-hidden="true" size={18} strokeWidth={1.5} className={s.termsIcon} />
+                        <span className={s.termsLabel}>{t.label}</span>
+                        <span className={s.termsText}>{t.text}</span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+            )}
           </section>
         )}
 
         {/* ---- gifts & prints (optional) ---- */}
         <GiftsBlock card={card} s={{ ...s, gifts: `${s.section} ${s.wrap}` }} heading={head(L.giftsTitle, L.giftsTitle)} />
 
-        {/* ---- 4. about ---- */}
+        {/* ---- 4. about: the photographer's own portrait ---- */}
         {content.about.text && (
           <section id="about" className={`${s.section} ${s.wrap}`}>
             <div className={`${s.about} ${portrait ? '' : s.aboutSolo}`}>
               {portrait && (
                 <div className={s.aboutImg} style={{ '--r': ratioOf(portrait, '4 / 5') } as React.CSSProperties}>
-                  <Picture src={portrait.previewUrl} srcSet={portrait.srcSet} alt={brand} sizes="(max-width: 760px) 60vw, 30vw" />
+                  <Picture src={portrait.previewUrl} srcSet={portrait.srcSet} alt={brand} sizes="(max-width: 760px) 92vw, 40vw" />
                 </div>
               )}
               <div className={s.aboutBody}>
                 <span className={s.label}>{labels.about}</span>
                 <p className={s.aboutText}>{content.about.text}</p>
+                <p className={s.signature}>{brand}</p>
+                <dl className={s.facts}>
+                  <div>
+                    <dt>
+                      <Camera aria-hidden="true" size={16} strokeWidth={1.5} />
+                      {card.role}
+                    </dt>
+                    <dd>{card.directions.join(', ')}</dd>
+                  </div>
+                  {card.city && (
+                    <div>
+                      <dt>
+                        <MapPin aria-hidden="true" size={16} strokeWidth={1.5} />
+                        {card.city}
+                      </dt>
+                      <dd>{content.terms.travel || card.city}</dd>
+                    </div>
+                  )}
+                </dl>
+                <a href={bookHref} className={s.btn}>
+                  {book}
+                </a>
               </div>
             </div>
           </section>
         )}
 
-        {/* ---- 5. reviews (optional) ---- */}
+        {/* ---- 5. reviews (optional): the couple's frame, their words ---- */}
         {reviews.length > 0 && (
           <section id="reviews" className={`${s.section} ${s.wrap}`}>
             {head(L.testimonials, L.testimonials)}
             <div className={s.reviews}>
               {reviews.map((r, i) => (
                 <figure key={i} className={s.review}>
-                  <blockquote className={s.reviewText}>{r.text}</blockquote>
-                  <figcaption className={s.reviewWho}>{r.names}</figcaption>
+                  {r.photo && (
+                    <div className={s.reviewImg}>
+                      <Picture src={r.photo.previewUrl} srcSet={r.photo.srcSet} alt={r.names} sizes="(max-width: 760px) 80vw, 30vw" />
+                    </div>
+                  )}
+                  <div className={s.reviewBody}>
+                    <Quote aria-hidden="true" size={24} strokeWidth={1.5} className={s.reviewMark} />
+                    <blockquote className={s.reviewText}>{r.text}</blockquote>
+                    <figcaption className={s.reviewWho}>{r.names}</figcaption>
+                  </div>
                 </figure>
               ))}
             </div>
@@ -212,10 +268,25 @@ export function ThemePotik({
         {/* ---- 6. booking & contacts ---- */}
         <section id="contact" className={`${s.section} ${s.wrap}`}>
           <div className={s.contact}>
-            <div>
+            <div className={s.contactSide}>
               <span className={s.label}>{labels.contacts}</span>
               <h2 className={s.sectionTitle}>{leadForm ? leadForm.labels.title : labels.contacts}</h2>
-              <ContactLinks card={card} s={s} />
+              {labels.contactLead && <p className={s.contactLead}>{labels.contactLead}</p>}
+              {card.contactLinks.length > 0 && (
+                <ul className={s.contactList}>
+                  {card.contactLinks.map((link) => {
+                    const Icon = CONTACT_ICON[link.kind]
+                    return (
+                      <li key={link.href} className={s.contactItem} data-kind={link.kind}>
+                        <a href={link.href} {...(link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                          <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
+                          <span>{link.label}</span>
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
               {content.contact.bookingUrl && (
                 <a href={content.contact.bookingUrl} className={s.btnLine}>
                   {labels.book}

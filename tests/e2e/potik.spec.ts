@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { cardSuite } from './card-checks'
+import { cardSuite, waitHydrated } from './card-checks'
 
 /** «Потік», through the test-only route /uk/e2e/themes/potik. */
 const PAGE = '/uk/e2e/themes/potik'
@@ -32,14 +32,63 @@ test.describe('тема «Потік»: своє', () => {
     }
   })
 
-  test('шрифт Inter із нашого сервера', async ({ page }) => {
+  test('шрифти Spectral (заголовки) та Inter (текст) із нашого сервера', async ({ page }) => {
     const fonts: string[] = []
     page.on('request', (r) => {
       if (r.resourceType() === 'font') fonts.push(new URL(r.url()).pathname)
     })
     await page.goto(PAGE)
     await page.evaluate(() => document.fonts.ready)
+    expect(fonts.some((f) => f.startsWith('/fonts/potik/spectral-'))).toBe(true)
     expect(fonts.some((f) => f.startsWith('/fonts/potik/inter-'))).toBe(true)
-    expect(await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Stream Sans')
+    expect(await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Stream Serif')
+  })
+
+  test('портфоліо: «Усі» — до 15 найкращих; розділ — альбоми; альбом за адресою, Esc закриває', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    const best = await page.locator('#portfolio [data-cat]').count()
+    expect(best).toBeGreaterThanOrEqual(10)
+    expect(best).toBeLessThanOrEqual(15)
+    await expect(page.locator('#portfolio')).not.toContainText('Вибрані кадри')
+
+    await page.getByRole('button', { name: 'Весілля', exact: true }).click()
+    const covers = page.locator('#portfolio [data-cat="Весілля"] button')
+    await expect(covers).toHaveCount(2)
+    await covers.first().click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByRole('heading', { name: 'Юлія і Сергій' })).toBeVisible()
+    await expect(page).toHaveURL(/#album-yulia-serhii$/)
+    expect(await sheet.locator('img').count()).toBe(8)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    expect(new URL(page.url()).hash).not.toContain('album')
+  })
+
+  test('альбом відкривається за посиланням, «До портфоліо» закриває', async ({ page }) => {
+    await page.goto(`${PAGE}#album-maisternia`)
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByRole('heading', { name: 'Майстерня' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'До портфоліо' }).click()
+    await expect(sheet).toBeHidden()
+  })
+
+  test('напрямок на першому екрані відкриває свій розділ', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    await page.locator('[data-card=directions] a', { hasText: 'Сімейні' }).click()
+    await expect(page.getByRole('button', { name: 'Сімейні', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#portfolio [data-cat="Сімейні"]')).toHaveCount(3)
+  })
+
+  test('пакети: чотири, без «популярного», погодинні з «/ год»; кнопки й вкладки однієї форми', async ({ page }) => {
+    await page.goto(PAGE)
+    await expect(page.locator('#pricing [data-pack]')).toHaveCount(4)
+    await expect(page.locator('#pricing [data-popular]')).toHaveCount(0)
+    await expect(page.locator('#pricing [data-pack="Година"]')).toContainText('/ год')
+    const radius = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)
+    const book = await radius('[data-card=book]')
+    expect(await radius('[data-card=directions] a')).toBe(book)
+    expect(await radius('#portfolio [aria-pressed]')).toBe(book)
   })
 })

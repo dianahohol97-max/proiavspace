@@ -14,6 +14,20 @@ export interface CardGift {
   price: string
   photo?: Photo
 }
+/** A shoot inside a portfolio section, e.g. «Юлія і Сергій» in «Весілля». */
+export interface CardAlbum {
+  id: string
+  title: string
+  date?: string
+  place?: string
+  section: string
+  cover: Photo
+  photos: Photo[]
+}
+export interface CardSection {
+  label: string
+  albums: CardAlbum[]
+}
 export interface CardContactLink {
   kind: 'phone' | 'telegram' | 'instagram' | 'email'
   href: string
@@ -41,6 +55,12 @@ export interface CardData {
   portrait?: Photo
   /** Up to `gridMax` best frames (hero and portrait left out when there is enough). */
   grid: Photo[]
+  /** The photographer's best frames (`featured`, at most BEST_MAX); without
+   *  any marks, the same frames as `grid`. */
+  best: Photo[]
+  /** Portfolio sections (directions first, then other categories), each with
+   *  its albums; photos without an album form one album named after the section. */
+  sections: CardSection[]
   /** Direction filters for the grid — only when there are 2+ directions. */
   filters: CardFilter[]
   packs: SiteContent['pricing']['items']
@@ -58,6 +78,9 @@ export interface CardData {
     | 'before' | 'after' | 'howToPrepare' | 'compareRetouch' | 'freeDates' | 'freeShort' | 'projectWord' | 'framesWord' | 'nextStops'
   >>
 }
+
+/** «Усі» shows at most this many of the photographer's best frames. */
+export const BEST_MAX = 15
 
 const DEFAULT_GIFT: Record<GiftKind, (L: SiteLabels) => [string, string]> = {
   certificate: (L) => [L.giftCertificate ?? 'Подарунковий сертифікат', L.giftCertificateText ?? ''],
@@ -101,6 +124,9 @@ export function buildCard({
   }
   const directions = content.hero.directions.length > 0 ? content.hero.directions : cats.slice(0, 5)
   const filters = filtersFor(grid, directions)
+  const marked = photos.filter((p) => p.featured)
+  const best = marked.length > 0 ? marked.slice(0, BEST_MAX) : grid
+  const sections = sectionsFor(photos, directions)
 
   const L = {
     photographer: labels.photographer ?? 'Фотограф',
@@ -187,6 +213,8 @@ export function buildCard({
     lead,
     portrait,
     grid,
+    best,
+    sections,
     filters,
     packs: content.pricing.items,
     terms,
@@ -199,6 +227,34 @@ export function buildCard({
     navLinks,
     L,
   }
+}
+
+/** Sections → albums, in the order of the directions, then first appearance. */
+export function sectionsFor(photos: Photo[], directions: string[]): CardSection[] {
+  const bySection = new Map<string, Map<string, CardAlbum>>()
+  for (const p of photos) {
+    const section = p.category?.trim()
+    if (!section) continue
+    if (!bySection.has(section)) bySection.set(section, new Map())
+    const albums = bySection.get(section)!
+    const id = p.album?.id || `s-${section}`
+    let album = albums.get(id)
+    if (!album) {
+      album = {
+        id,
+        title: p.album?.title || section,
+        date: p.album?.date,
+        place: p.album?.place,
+        section,
+        cover: p,
+        photos: [],
+      }
+      albums.set(id, album)
+    }
+    album.photos.push(p)
+  }
+  const order = [...directions.filter((d) => bySection.has(d)), ...[...bySection.keys()].filter((c) => !directions.includes(c))]
+  return order.map((label) => ({ label, albums: [...bySection.get(label)!.values()] }))
 }
 
 /** srcset-aware aspect ratio of a frame. */

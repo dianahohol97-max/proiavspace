@@ -671,6 +671,10 @@ export const ro: PartialDictionary = {
     popular: 'Cel mai ales',
     choosePack: 'Aleg',
     madeOn: 'Site pe proiav',
+    perHour: '/ oră',
+    backToPortfolio: 'Înapoi la portofoliu',
+    openAlbum: 'Deschide albumul',
+    contactLead: 'Spune-mi data și ideea ta — îți răspund și îți spun de unde începem.',
   },
   settings: {
     title: 'Setările profilului',

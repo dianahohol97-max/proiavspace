@@ -643,6 +643,10 @@ export const pl: PartialDictionary = {
     popular: 'Najczęściej wybierany',
     choosePack: 'Wybieram',
     madeOn: 'Strona na proiav',
+    perHour: '/ godz.',
+    backToPortfolio: 'Wróć do portfolio',
+    openAlbum: 'Otwórz album',
+    contactLead: 'Opowiedz o swojej dacie i pomyśle — odpiszę i podpowiem, od czego zacząć.',
   },
   settings: {
     title: 'Ustawienia profilu',
