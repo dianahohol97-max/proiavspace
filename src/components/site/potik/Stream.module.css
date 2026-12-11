@@ -342,77 +342,137 @@
   font-weight: 400;
 }
 
-/* ---- 3. packages ---- */
-.packs {
+/* ---- 3. packages: three cards, the popular one forward ---- */
+.sectionHeadCenter .sectionHead {
+  text-align: center;
+}
+.tiers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
   align-items: stretch;
 }
-.packs > * {
-  height: 100%;
+.tierSlot {
+  position: relative;
 }
-.pack {
+.tierSlot[data-popular] {
+  z-index: 1;
+}
+.tier {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: clamp(22px, 2.6vw, 32px);
+  padding: clamp(24px, 2.6vw, 32px);
   border: 1px solid var(--p-line);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--p-card);
+  text-align: center;
 }
-.packFeatured {
-  border-color: var(--p-fg);
+.tierPopular {
+  border: 2px solid var(--p-fg);
+  box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--p-fg) 35%, transparent);
+}
+.tierBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 0 18px 0 14px;
   background: var(--p-fg);
   color: var(--p-bg);
-}
-.packBadge {
-  align-self: flex-start;
-  margin: 0 0 18px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--p-bg) 16%, transparent);
   font-size: 12px;
   font-weight: 500;
 }
-.packName {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.packPrice {
+.tierName {
   margin: 8px 0 0;
-  font-size: clamp(26px, 2.6vw, 32px);
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-muted);
 }
-.packList {
+.tierPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  margin: 22px 0 0;
+}
+.tierPriceMain {
+  font-size: clamp(36px, 3.6vw, 48px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.tierPriceSmall {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-muted);
+}
+.tierList {
   flex: 1;
-  margin: 22px 0 26px;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--p-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 26px 0 0;
+  padding: 0;
   list-style: none;
   font-size: 15px;
+  text-align: left;
 }
-.packFeatured .packList {
-  border-top-color: color-mix(in srgb, var(--p-bg) 22%, transparent);
+.tierList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
-.packList li {
-  position: relative;
-  padding: 5px 0 5px 22px;
+.tierList svg {
+  flex-shrink: 0;
+  margin-top: 4px;
 }
-.packList li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.95em;
-  width: 9px;
-  height: 5px;
-  border-left: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-  opacity: 0.7;
+.tierRule {
+  width: 100%;
+  margin: 24px 0 20px;
+  border: 0;
+  border-top: 1px solid var(--p-line);
+}
+.tier .btn,
+.tier .btnLine {
+  width: 100%;
+}
+/* Wide screens, three packages: the side cards step back and turn towards
+   the middle; the popular one is raised. Pure CSS, so it holds without JS. */
+@media (min-width: 900px) {
+  .tiersThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    perspective: 1600px;
+    padding-top: 24px;
+  }
+  .tiersThree .tierSlot[data-side='left'] {
+    transform: translateX(30px) scale(0.94) rotateY(10deg);
+    transform-origin: right center;
+    margin-top: 20px;
+  }
+  .tiersThree .tierSlot[data-side='right'] {
+    transform: translateX(-30px) scale(0.94) rotateY(-10deg);
+    transform-origin: left center;
+    margin-top: 20px;
+  }
+  .tiersThree .tierSlot[data-side='middle'] {
+    transform: translateY(-20px);
+    z-index: 2;
+  }
+  .tiersThree .tierSlot[data-popular][data-side='left'],
+  .tiersThree .tierSlot[data-popular][data-side='right'] {
+    z-index: 2;
+  }
 }
 .terms {
   margin-top: 28px;
