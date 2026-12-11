@@ -130,4 +130,74 @@ test.describe('тема «Потік»: своє', () => {
     await day.click()
     await expect(page.locator('#contact input[type=date]')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/)
   })
+
+  test('ціна «від» і найближчий місяць з вільними датами — під кнопкою на першому екрані', async ({ page }) => {
+    await page.goto(PAGE)
+    await expect(page.locator('header#top')).toContainText('Пакети від 4 000 ₴')
+    await expect(page.locator('header#top')).toContainText(/: \d+ вільн/)
+  })
+
+  test('питання й відповіді розгортаються', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    const items = page.locator('#faq details')
+    await expect(items).toHaveCount(6)
+    await items.first().locator('summary').click()
+    await expect(items.first()).toHaveAttribute('open', '')
+    await expect(items.first()).toContainText('6–10 місяців')
+  })
+
+  test('«Що буде далі»: час відповіді і кроки; форма з місцем, способом відповіді й згодою', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    const contact = page.locator('#contact')
+    await expect(contact.getByRole('heading', { name: 'Що буде далі' })).toBeVisible()
+    await expect(contact).toContainText('Відповідаю протягом доби')
+    await expect(contact.locator('ol li')).toHaveCount(4)
+    await expect(contact.getByLabel('Місце (необов’язково)')).toBeVisible()
+    await expect(contact.getByLabel('Як вам зручніше відповісти')).toContainText('Telegram')
+    await expect(contact.getByLabel('Дата ще не точна')).toBeVisible()
+    await expect(contact.locator('input[name=consent]')).toHaveAttribute('required', '')
+    await expect(contact.getByRole('link', { name: /Написати в Telegram/ })).toHaveAttribute('href', /t\.me\/marta_svitlo/)
+  })
+
+  test('відгук: місце й дата, посилання відкриває альбом пари', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    await expect(page.locator('#reviews')).toContainText('Карпати · серпень 2026')
+    await page.locator('#reviews').getByRole('link', { name: 'Відкрити альбом' }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('heading', { name: 'Юлія і Сергій' })).toBeVisible()
+  })
+
+  test('«Де знімаю» — у фактах «Про мене»; питання й відповіді — в самому кінці', async ({ page }) => {
+    await page.goto(PAGE)
+    await expect(page.locator('#about')).toContainText('Львів, Карпати, виїзд по Україні та Європі')
+    const order = await page.evaluate(() => [...document.querySelectorAll('section[id]')].map((e) => e.id))
+    expect(order[order.length - 1]).toBe('faq')
+  })
+
+  test('телефон: смужка «Забронювати дату» внизу зʼявляється після першого екрана й ховається біля форми', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    const page = await context.newPage()
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    const bar = page.locator('[data-show]').filter({ hasText: 'Забронювати дату' })
+    await expect(bar).toHaveCount(0)
+    await page.locator('#pricing').scrollIntoViewIfNeeded()
+    await expect(bar).toBeVisible()
+    await expect(bar.getByRole('link')).toHaveAttribute('href', /#(dates|booking)$/)
+    await page.locator('#contact form').scrollIntoViewIfNeeded()
+    await expect(bar).toHaveCount(0)
+    await context.close()
+  })
+
+  test('подарунки та друк: сертифікат, фотокнига, друк; «Замовити» підставляє тему в заявку', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    const gifts = page.locator('#gifts [data-gift]')
+    await expect(gifts).toHaveCount(3)
+    await gifts.filter({ hasText: 'Фотокнига' }).getByRole('link', { name: /Замовити/ }).click()
+    await expect(page.locator('#contact select').first()).toHaveValue('Фотокнига')
+  })
 })

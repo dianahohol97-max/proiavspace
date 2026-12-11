@@ -1,6 +1,7 @@
 import type { SiteContent } from '@/lib/site/content'
 import { BASE_URL } from '@/lib/seo/site'
-import { Backpack, Camera, Clock, Instagram, Mail, MapPin, Phone, Quote, Send, Wallet } from 'lucide-react'
+import { ArrowUpRight, Backpack, Camera, Clock, Instagram, Mail, MapPin, Phone, Quote, Send, Wallet } from 'lucide-react'
+import { formatMessage, intlLocale } from '@/lib/i18n/format'
 import { ImageStreamHero, type StreamImage } from '@/components/ui/image-stream-hero'
 import type { LeadFormLabels } from '../LeadForm'
 import type { BookingNav, LangSwitch, PortfolioItem, SiteBooking, SiteLabels } from '../SiteRenderer'
@@ -8,13 +9,14 @@ import { BookingWidget } from '@/components/BookingWidget'
 import { FreeCalendar } from '../sviato/Calendar'
 import { MotionRoot } from '../motion/lazy'
 import { Picture } from '../motion/Picture'
-import { GiftsBlock } from '../card/blocks'
 import { BEST_ON_PAGE, buildCard, mergeSkin, ratioOf, type CardContactLink } from '../card/data'
 import { CardLeadForm, CardNav } from '../card/islands'
 import chrome from '../card/Chrome.module.css'
 import { STREAM_FONT_URLS } from './fonts'
 import { PotikPortfolio } from './PotikPortfolio'
+import { PotikGifts } from './PotikGifts'
 import { PotikPricing } from './PotikPricing'
+import { PotikStickyBook } from './PotikStickyBook'
 import s from './Stream.module.css'
 
 /** The lightest source of a frame: the smallest `srcSet` candidate, else the preview. */
@@ -80,6 +82,46 @@ export function ThemePotik({
       : card.navLinks
   const skin = mergeSkin(chrome, s)
   const book = L.bookDate
+  const locale = labels.locale ?? 'uk'
+
+  // «Пакети від …»: the lowest per-session price (hourly ones are not a whole shoot).
+  const start = packs
+    .filter((p) => p.unit !== 'hour')
+    .map((p) => ({ p, n: Number(p.price.replace(/\D/g, '')) }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => a.n - b.n)[0]
+  const fromNote = start && labels.fromPrice ? formatMessage(labels.fromPrice, { price: start.p.price.replace(/^[^\d]*/, '') }, locale) : ''
+  // «Червень: 3 вільні дати» — the nearest month that still has open dates.
+  const firstMonth = [...freeDates].sort()[0]?.slice(0, 7)
+  const monthCount = firstMonth ? freeDates.filter((d) => d.startsWith(firstMonth)).length : 0
+  const monthName = firstMonth
+    ? new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', timeZone: 'UTC' }).format(new Date(`${firstMonth}-01T12:00:00Z`))
+    : ''
+  const datesNote =
+    monthCount > 0 && labels.datesLeft
+      ? formatMessage(labels.datesLeft, { month: monthName.charAt(0).toUpperCase() + monthName.slice(1), n: monthCount }, locale)
+      : ''
+  const replyNote = content.contact.replyTime && labels.replyIn ? formatMessage(labels.replyIn, { time: content.contact.replyTime }, locale) : ''
+  const steps = content.process.steps
+  const faq = content.faq?.items ?? []
+  const telegram = card.contactLinks.find((l) => l.kind === 'telegram')
+  // How the client would like an answer: only the ways the photographer has.
+  const replyVia = leadForm
+    ? [
+        card.contactLinks.some((l) => l.kind === 'telegram') ? 'Telegram' : '',
+        leadForm.labels.phone && content.contact.phone ? leadForm.labels.phone : '',
+        leadForm.labels.email ?? '',
+      ].filter(Boolean)
+    : []
+  // «Telegram · @name» → kind + value; phone and email get the form's words.
+  const contactParts = (link: CardContactLink): [string, string] => {
+    const [a, b] = link.label.split(' · ')
+    if (b) return [a, b]
+    if (link.kind === 'phone') return [leadForm?.labels.phone ?? '', link.label]
+    if (link.kind === 'email') return [leadForm?.labels.email ?? '', link.label]
+    return ['', link.label]
+  }
+  const privacyHref = leadForm?.handle ? `/${locale}/s/${leadForm.handle}/legal/privacy` : undefined
 
   // The corridor runs on the photographer's own frames (decorative: the
   // portfolio below carries the alt texts).
@@ -131,6 +173,11 @@ export function ThemePotik({
         <a href={bookHref} className={s.btn} data-card="book">
           {book}
         </a>
+        {(fromNote || datesNote) && (
+          <p className={s.heroNote}>
+            {[fromNote, datesNote].filter(Boolean).join(' · ')}
+          </p>
+        )}
       </div>
     </div>
   )
@@ -222,7 +269,7 @@ export function ThemePotik({
         )}
 
         {/* ---- gifts & prints (optional) ---- */}
-        <GiftsBlock card={card} s={{ ...s, gifts: `${s.section} ${s.wrap}` }} heading={head(L.giftsTitle, L.giftsTitle)} />
+        <PotikGifts card={card} heading={head(L.giftsTitle, L.giftsTitle)} />
 
         {/* ---- 4. about: the photographer's own portrait ---- */}
         {content.about.text && (
@@ -236,6 +283,16 @@ export function ThemePotik({
               <div>
                 <h2 className={s.label}>{labels.about}</h2>
                 <p className={s.aboutText}>{content.about.text}</p>
+                {content.about.videoUrl && (
+                  <video
+                    className={s.aboutVideo}
+                    src={content.about.videoUrl}
+                    poster={portrait?.previewUrl}
+                    controls
+                    playsInline
+                    preload="none"
+                  />
+                )}
                 <p className={s.signature}>{brand}</p>
                 <dl className={s.facts}>
                   <div>
@@ -251,7 +308,7 @@ export function ThemePotik({
                         <MapPin aria-hidden="true" size={16} strokeWidth={1.5} />
                         {card.city}
                       </dt>
-                      <dd>{content.terms.travel || card.city}</dd>
+                      <dd>{content.hero.areas || content.terms.travel || card.city}</dd>
                     </div>
                   )}
                 </dl>
@@ -278,7 +335,15 @@ export function ThemePotik({
                   <div className={s.reviewBody}>
                     <Quote aria-hidden="true" size={24} strokeWidth={1.5} className={s.reviewMark} />
                     <blockquote className={s.reviewText}>{r.text}</blockquote>
-                    <figcaption className={s.reviewWho}>{r.names}</figcaption>
+                    <figcaption className={s.reviewWho}>
+                      {r.names}
+                      {(r.place || r.date) && <span className={s.reviewMeta}>{[r.place, r.date].filter(Boolean).join(' · ')}</span>}
+                      {r.albumId && card.sections.some((x) => x.albums.some((a) => a.id === r.albumId)) && (
+                        <a href={`#album-${r.albumId}`} className={s.reviewAlbum}>
+                          {labels.openAlbum ?? labels.viewSeries}
+                        </a>
+                      )}
+                    </figcaption>
                   </div>
                 </figure>
               ))}
@@ -333,15 +398,47 @@ export function ThemePotik({
               <span className={s.label}>{labels.contacts}</span>
               <h2 className={s.sectionTitle}>{leadForm ? leadForm.labels.title : labels.contacts}</h2>
               {labels.contactLead && <p className={s.contactLead}>{labels.contactLead}</p>}
+              {(steps.length > 0 || replyNote) && (
+                <div className={s.next}>
+                  <h3 className={s.nextTitle}>{labels.nextTitle ?? labels.process}</h3>
+                  {replyNote && (
+                    <p className={s.nextReply}>
+                      <Clock aria-hidden="true" size={16} strokeWidth={1.5} />
+                      {replyNote}
+                    </p>
+                  )}
+                  {steps.length > 0 && (
+                    <ol className={s.nextSteps}>
+                      {steps.map((st, i) => (
+                        <li key={i}>
+                          <span className={s.nextNum}>{i + 1}</span>
+                          <span>
+                            {st.title && <strong className={s.nextStepTitle}>{st.title}</strong>}
+                            {st.text && <span className={s.nextStepText}>{st.text}</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              )}
+              {fromNote && <p className={s.contactFrom}>{fromNote}</p>}
               {card.contactLinks.length > 0 && (
                 <ul className={s.contactList}>
                   {card.contactLinks.map((link) => {
                     const Icon = CONTACT_ICON[link.kind]
+                    const [kind, value] = contactParts(link)
                     return (
                       <li key={link.href} className={s.contactItem} data-kind={link.kind}>
                         <a href={link.href} {...(link.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                          <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
-                          <span>{link.label}</span>
+                          <span className={s.contactIcon}>
+                            <Icon aria-hidden="true" size={18} strokeWidth={1.5} />
+                          </span>
+                          <span className={s.contactText}>
+                            {kind && <span className={s.contactKind}>{kind}</span>}
+                            <span className={s.contactValue}>{value}</span>
+                          </span>
+                          <ArrowUpRight aria-hidden="true" size={18} strokeWidth={1.5} className={s.contactGo} />
                         </a>
                       </li>
                     )
@@ -362,11 +459,54 @@ export function ThemePotik({
                   labels={leadForm.labels}
                   shootTypes={card.topics}
                   certificateTopic={card.certificateTopic}
+                  extras={{
+                    place: true,
+                    flexible: true,
+                    replyVia,
+                    consent: true,
+                    privacyHref,
+                    privacyLabel: labels.privacyLink,
+                    sentNote: replyNote,
+                  }}
                 />
+                {telegram && labels.orTelegram && (
+                  <div className={s.formAlt}>
+                    {labels.orWord && <span className={s.formOr}>{labels.orWord}</span>}
+                    <a href={telegram.href} className={s.btnTelegram} target="_blank" rel="noopener noreferrer">
+                      <Send aria-hidden="true" size={18} strokeWidth={1.5} />
+                      <span>{labels.orTelegram}</span>
+                      <span className={s.btnTelegramHandle}>{telegram.label.split(' · ')[1]}</span>
+                    </a>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </section>
+
+        {/* ---- questions and answers (optional) ---- */}
+        {faq.length > 0 && (
+          <section id="faq" className={`${s.section} ${s.wrap}`}>
+            {head(labels.faqTitle ?? 'FAQ', labels.faqTitle ?? 'FAQ')}
+            <div className={s.faq}>
+              {faq.map((f) => (
+                <details key={f.q} className={s.faqItem}>
+                  <summary className={s.faqQ}>{f.q}</summary>
+                  <p className={s.faqA}>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <PotikStickyBook
+          href={showDates ? `#${datesId}` : bookHref}
+          label={book}
+          note={fromNote}
+          className={s.sticky}
+          noteClassName={s.stickyNote}
+          btnClassName={s.btn}
+        />
 
         <footer className={`${s.footer} ${s.wrap}`}>
           <a href="#top" className={s.footName}>

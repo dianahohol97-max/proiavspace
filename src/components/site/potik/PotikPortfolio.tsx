@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { photoCount } from '../PortfolioAlbums'
 import { Picture } from '../motion/Picture'
 import { ratioOf, type CardAlbum, type CardSection, type Photo } from '../card/data'
+import { balancedRows, rowCount } from './rows'
 import s from './Stream.module.css'
 
 const PotikLightbox = dynamic(() => import('./PotikLightbox'), { ssr: false })
@@ -58,6 +59,20 @@ export function PotikPortfolio({
   const closeBtn = useRef<HTMLButtonElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
 
+  // «Усі»: rows balanced to the grid's width (measured; 1160 px until then).
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [gridW, setGridW] = useState(1160)
+  useEffect(() => {
+    const el = gridRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(([entry]) => setGridW(Math.round(entry.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [tab])
+  const shown = best.slice(0, onPage)
+  const ratios = shown.map((p) => (p.width && p.height ? p.width / p.height : 0.8))
+  const rows = balancedRows(ratios, rowCount(ratios, gridW, gridW < 600 ? 170 : 300))
+
   const albumById = useCallback(
     (id: string): CardAlbum | null => {
       if (id === BEST_ID && best.length > 0)
@@ -79,7 +94,11 @@ export function PotikPortfolio({
     }
     sync()
     window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('hashchange', sync)
+    }
   }, [albumById])
 
   // Direction links on the first screen pick the section.
@@ -161,42 +180,47 @@ export function PotikPortfolio({
 
       <div id="stream-grid">
         {!section && (
-          <div className={s.grid}>
-            {best.slice(0, onPage).map((p) => {
-              const album = albumById(p.album?.id || `s-${p.category ?? ''}`)
-              const w = p.width && p.height ? p.width / p.height : 0.8
-              const label = album?.title || p.caption || p.category || fallbackAlt
-              return (
-                <figure
-                  key={p.id}
-                  className={s.shot}
-                  data-cat={p.category ?? ''}
-                  style={{ '--w': w.toFixed(3) } as React.CSSProperties}
-                >
-                  <button
-                    type="button"
-                    className={s.shotOpen}
-                    aria-label={album ? `${labels.openAlbum}: ${label}` : label}
-                    disabled={!album}
-                    onClick={(e) => album && openAlbum(album, e.currentTarget)}
-                  >
-                    <span className={s.shotImg}>
-                      <Picture
-                        src={p.previewUrl}
-                        srcSet={p.srcSet}
-                        avifSrcSet={p.avifSrcSet}
-                        alt={p.caption || label}
-                        sizes="(max-width: 760px) 60vw, 34vw"
-                      />
-                    </span>
-                    <span className={s.shotHover} aria-hidden="true">
-                      <span>{label}</span>
-                      {p.category && <span className={s.captionCat}>{p.category}</span>}
-                    </span>
-                  </button>
-                </figure>
-              )
-            })}
+          <div className={s.grid} ref={gridRef}>
+            {rows.map((row, ri) => (
+              <div key={ri} className={s.gridRow}>
+                {row.map((idx) => {
+                  const p = shown[idx]
+                  const album = albumById(p.album?.id || `s-${p.category ?? ''}`)
+                  const w = ratios[idx]
+                  const label = album?.title || p.caption || p.category || fallbackAlt
+                  return (
+                    <figure
+                      key={p.id}
+                      className={s.shot}
+                      data-cat={p.category ?? ''}
+                      style={{ '--w': w.toFixed(3) } as React.CSSProperties}
+                    >
+                      <button
+                        type="button"
+                        className={s.shotOpen}
+                        aria-label={album ? `${labels.openAlbum}: ${label}` : label}
+                        disabled={!album}
+                        onClick={(e) => album && openAlbum(album, e.currentTarget)}
+                      >
+                        <span className={s.shotImg}>
+                          <Picture
+                            src={p.previewUrl}
+                            srcSet={p.srcSet}
+                            avifSrcSet={p.avifSrcSet}
+                            alt={p.caption || label}
+                            sizes="(max-width: 760px) 60vw, 34vw"
+                          />
+                        </span>
+                        <span className={s.shotHover} aria-hidden="true">
+                          <span>{label}</span>
+                          {p.category && <span className={s.captionCat}>{p.category}</span>}
+                        </span>
+                      </button>
+                    </figure>
+                  )
+                })}
+              </div>
+            ))}
           </div>
         )}
         {!section && best.length > onPage && (

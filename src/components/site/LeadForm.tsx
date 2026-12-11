@@ -22,6 +22,12 @@ export interface LeadFormLabels {
   certNominal?: string
   certTo?: string
   certFrom?: string
+  /* Optional extra fields a theme can turn on («Потік»). */
+  place?: string
+  flexible?: string
+  replyVia?: string
+  /** Consent line next to the submit button. */
+  consent?: string
 }
 
 export type LeadStatus = 'idle' | 'busy' | 'sent' | 'error'

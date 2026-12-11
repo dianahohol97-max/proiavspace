@@ -29,7 +29,19 @@ export interface Testimonial {
   text: string
   /** Optional portfolio asset id shown as a small round photo. */
   photoId: string
+  /** Optional context, e.g. «Карпати», «червень 2026». */
+  place?: string
+  date?: string
+  /** Optional album id of this couple's shoot: themes with albums link it. */
+  albumId?: string
 }
+
+/** One question of «Питання й відповіді». */
+export interface FaqItem {
+  q: string
+  a: string
+}
+
 
 /** «Подарунки та друк»: three fixed kinds of card, each optional. */
 export type GiftKind = 'certificate' | 'book' | 'prints'
@@ -76,13 +88,23 @@ export interface SiteContent {
     role: string
     /** e.g. «Київ · виїзд по Україні». */
     city: string
+    /** Where the photographer works, e.g. «Львів, Карпати, виїзд по світу». */
+    areas?: string
     /** Directions shown on the first screen and as portfolio filters' order,
      *  e.g. ['Весілля', 'Хрестини']. Empty → taken from portfolio categories. */
     directions: string[]
   }
   /** imageId = optional portfolio asset id used as the photographer's portrait. */
-  about: { text: string; imageId: string }
+  about: {
+    text: string
+    imageId: string
+    /** Optional short video (MP4 URL) about the photographer: themes that
+     *  support it play it muted with controls next to the text. */
+    videoUrl?: string
+  }
   pricing: { items: PricingItem[] }
+  /** «Питання й відповіді» — optional. */
+  faq?: { items: FaqItem[] }
   /** Signature moment: one big frame + a short phrase (themes that have it,
    *  e.g. «Тиша»). imageId empty → the theme picks an unused landscape frame. */
   moment: { text: string; imageId: string }
@@ -101,6 +123,8 @@ export interface SiteContent {
     /** Telegram username or link. */
     telegram: string
     bookingUrl: string
+    /** Promised reply time, free text, e.g. «протягом доби». */
+    replyTime?: string
   }
   /**
    * Chosen cover per portfolio album, keyed by category name → portfolio asset
@@ -188,6 +212,13 @@ export function parseSiteContent(value: unknown): SiteContent {
   const processRaw = (v.process ?? {}) as Record<string, unknown>
   const testimonialsRaw = (v.testimonials ?? {}) as Record<string, unknown>
   const termsRaw = (v.terms ?? {}) as Record<string, unknown>
+  const records = (raw: unknown): Record<string, unknown>[] =>
+    (Array.isArray(raw) ? raw : []).filter((i): i is Record<string, unknown> => typeof i === 'object' && i !== null)
+  const faqItems = records(((v.faq ?? {}) as Record<string, unknown>).items)
+    .map((i) => ({ q: asString(i.q), a: asString(i.a) }))
+    .filter((i) => i.q && i.a)
+    .slice(0, 20)
+  const optional = <K extends string>(key: K, value: string) => (value ? ({ [key]: value } as Record<K, string>) : {})
   const giftsRaw = (v.gifts ?? {}) as Record<string, unknown>
   const giftList = (Array.isArray(giftsRaw.items) ? giftsRaw.items : []).filter(
     (i): i is Record<string, unknown> => typeof i === 'object' && i !== null
@@ -229,11 +260,17 @@ export function parseSiteContent(value: unknown): SiteContent {
       imageId: asString(hero.imageId),
       role: asString(hero.role),
       city: asString(hero.city),
+      ...optional('areas', asString(hero.areas)),
       directions: Array.isArray(hero.directions)
         ? hero.directions.filter((d): d is string => typeof d === 'string' && !!d.trim()).map((d) => d.trim()).slice(0, 8)
         : [],
     },
-    about: { text: asString(about.text), imageId: asString(about.imageId) },
+    about: {
+      text: asString(about.text),
+      imageId: asString(about.imageId),
+      ...optional('videoUrl', /^https:\/\//.test(asString(about.videoUrl)) ? asString(about.videoUrl) : ''),
+    },
+    ...(faqItems.length ? { faq: { items: faqItems } } : {}),
     pricing: {
       items: items
         .filter((i): i is Record<string, unknown> => typeof i === 'object' && i !== null)
@@ -261,7 +298,14 @@ export function parseSiteContent(value: unknown): SiteContent {
     testimonials: {
       items: (Array.isArray(testimonialsRaw.items) ? testimonialsRaw.items : [])
         .filter((i): i is Record<string, unknown> => typeof i === 'object' && i !== null)
-        .map((i) => ({ names: asString(i.names), text: asString(i.text), photoId: asString(i.photoId) }))
+        .map((i) => ({
+          names: asString(i.names),
+          text: asString(i.text),
+          photoId: asString(i.photoId),
+          ...optional('place', asString(i.place)),
+          ...optional('date', asString(i.date)),
+          ...optional('albumId', asString(i.albumId)),
+        }))
         .filter((i) => i.text),
     },
     contact: {
@@ -271,6 +315,7 @@ export function parseSiteContent(value: unknown): SiteContent {
       // Rendered as href by every theme: drop anything but http(s)/mailto/tel.
       telegram: asString(contact.telegram),
       bookingUrl: safeHrefOrEmpty(asString(contact.bookingUrl)),
+      ...optional('replyTime', asString(contact.replyTime)),
     },
     terms: {
       prepayment: asString(termsRaw.prepayment),

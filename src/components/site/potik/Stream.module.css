@@ -364,20 +364,19 @@ a.chip:hover {
   border-color: var(--p-fg);
   color: var(--p-bg);
 }
-/* «Усі»: justified rows — every frame keeps its proportions, rows share one
-   height, the order is the photographer's. The spacer keeps the last row from
-   blowing up. */
+/* «Усі»: balanced rows (rows.ts) — every frame keeps its proportions, each
+   row fills the line at one height, the last row included. */
 .grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: clamp(8px, 1.2vw, 16px);
 }
-.grid::after {
-  content: '';
-  flex-grow: 999;
+.gridRow {
+  display: flex;
+  gap: clamp(8px, 1.2vw, 16px);
 }
 .shot {
-  flex: var(--w, 0.8) 1 calc(var(--w, 0.8) * var(--row, 280px));
+  flex: var(--w, 0.8) 1 0%;
+  min-width: 0;
   margin: 0;
 }
 .shotOpen {
@@ -759,19 +758,226 @@ a.chip:hover {
   color: var(--p-muted);
 }
 
-/* ---- gifts ---- */
+/* ---- gifts & prints: the products as objects on a quiet table ---- */
+.gifts {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.gifts[data-count='1'] { --n: 1; max-width: 520px; }
+.gifts[data-count='2'] { --n: 2; }
 .gift {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--p-line);
   border-radius: var(--p-radius);
   background: var(--p-card);
 }
-.giftTitle {
+.giftStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  background: var(--p-sunk);
+  perspective: 1200px;
+}
+/* photo book: hardcover, a page block under it, a soft spine fold */
+.book {
+  position: relative;
+  width: 52%;
+  aspect-ratio: 1 / 1;
+  transform: rotateX(8deg) rotateZ(-4deg);
+  transition: transform 0.5s var(--p-ease);
+}
+.bookPages {
+  position: absolute;
+  inset: 3% -3% -3% 3%;
+  border-radius: 2px 6px 6px 2px;
+  background: repeating-linear-gradient(to bottom, #fbfaf7 0 2px, #e9e6df 2px 3px);
+  box-shadow: 0 18px 30px -12px rgb(30 25 20 / 0.35);
+}
+.bookCover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px 6px 6px 2px;
+  background: #2a2724;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 10px 24px -10px rgb(30 25 20 / 0.45);
+}
+.bookSpine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9%;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.28), rgb(255 255 255 / 0.12) 55%, rgb(0 0 0 / 0.08));
+}
+.gift:hover .book {
+  transform: rotateX(4deg) rotateZ(-2deg) translateY(-4px);
+}
+/* print: white mat, thin shadow */
+.print {
+  width: 46%;
+  padding: 7%;
+  background: #fdfcf9;
+  box-shadow: 0 1px 2px rgb(30 25 20 / 0.12), 0 14px 28px -14px rgb(30 25 20 / 0.35);
+  transform: rotate(2deg);
+  transition: transform 0.5s var(--p-ease);
+}
+.printImg {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.gift:hover .print {
+  transform: rotate(0deg) translateY(-4px);
+}
+/* certificate: a card with a photo, the name in the serif */
+.cert {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 12px;
+  width: 70%;
+  aspect-ratio: 3 / 2;
+  padding: 10px;
+  border-radius: 6px;
+  background: #fdfcf9;
+  box-shadow: 0 1px 2px rgb(30 25 20 / 0.12), 0 14px 28px -14px rgb(30 25 20 / 0.35);
+  transform: rotate(-2deg);
+  transition: transform 0.5s var(--p-ease);
+}
+.certImg {
+  position: relative;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.certName {
+  align-self: end;
   font-family: var(--p-serif);
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 300;
+  line-height: 1.15;
+}
+.certWord {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--p-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.gift:hover .cert {
+  transform: rotate(0deg) translateY(-4px);
+}
+.giftStage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.giftBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(20px, 2vw, 28px);
+}
+.giftTitle {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+.giftText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--p-muted);
+}
+.giftFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-line);
+}
+.giftPrice {
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .giftCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-ctl);
+  background: var(--p-card);
   color: var(--p-fg);
+  font: inherit;
+  font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s var(--p-ease), color 0.25s var(--p-ease), border-color 0.25s var(--p-ease);
+}
+.giftCta:hover {
+  border-color: var(--p-fg);
+  background: var(--p-fg);
+  color: var(--p-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .print,
+  .cert {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  /* a row to swipe, like the packages: the page stays short */
+  .gifts,
+  .gifts[data-count] {
+    display: flex;
+    gap: 12px;
+    max-width: none;
+    margin-inline: calc(var(--p-pad) * -1);
+    padding: 0 var(--p-pad) 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--p-pad);
+    scrollbar-width: none;
+  }
+  .gifts::-webkit-scrollbar {
+    display: none;
+  }
+  .gift {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .gifts[data-count='1'] .gift {
+    flex-basis: 100%;
+  }
+  .giftStage {
+    aspect-ratio: 16 / 10;
+  }
+  .book {
+    width: 42%;
+  }
+  .print {
+    width: 36%;
+  }
+  .cert {
+    width: 64%;
+  }
 }
 
 /* ---- 4. about ---- */
@@ -1043,22 +1249,63 @@ a.chip:hover {
   border-bottom: 1px solid var(--p-line);
 }
 .contactItem a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  font-size: 17px;
-  font-weight: 500;
+  gap: 16px;
+  min-height: 76px;
+  padding-block: 12px;
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
-.contactItem svg {
-  flex-shrink: 0;
+.contactIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-ctl);
+  background: var(--p-card);
+  color: var(--p-fg);
+  transition: background-color 0.25s var(--p-ease), color 0.25s var(--p-ease), border-color 0.25s var(--p-ease);
+}
+.contactText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.contactKind {
+  font-size: 12px;
   color: var(--p-muted);
 }
-.contactItem a:hover span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.contactValue {
+  font-family: var(--p-serif);
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.contactGo {
+  color: var(--p-muted);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 0.25s var(--p-ease), transform 0.25s var(--p-ease);
+}
+.contactItem a:hover .contactIcon,
+.contactItem a:focus-visible .contactIcon {
+  border-color: var(--p-fg);
+  background: var(--p-fg);
+  color: var(--p-bg);
+}
+.contactItem a:hover .contactGo,
+.contactItem a:focus-visible .contactGo {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .contactGo {
+    opacity: 1;
+    transform: none;
+  }
 }
 .formCard {
   padding: clamp(20px, 3vw, 36px);
@@ -1144,9 +1391,6 @@ a.chip:hover {
   .calMonths {
     grid-template-columns: minmax(0, 1fr);
   }
-  .grid {
-    --row: 150px;
-  }
   .sheetGrid {
     columns: 2 140px;
     column-gap: 8px;
@@ -1225,5 +1469,329 @@ a.chip:hover {
   .facts > div {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+/* ---- «Що буде далі», reply time, starting price, alt channel ---- */
+.heroNote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--p-muted);
+  font-variant-numeric: tabular-nums;
+}
+.next {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: var(--p-radius);
+  background: var(--p-sunk);
+}
+.nextTitle {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-size: 22px;
+  font-weight: 300;
+}
+.nextReply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nextReply svg {
+  color: var(--p-muted);
+}
+.nextSteps {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nextSteps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.nextNum {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--p-line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.nextStepTitle {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+.nextStepText {
+  display: block;
+  font-size: 14px;
+  color: var(--p-muted);
+}
+.contactFrom {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--p-muted);
+}
+.formAlt {
+  margin-top: 24px;
+}
+.formOr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+.formOr::before,
+.formOr::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--p-line);
+}
+.btnTelegram {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--p-fg);
+  border-radius: var(--p-ctl);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.25s var(--p-ease), color 0.25s var(--p-ease);
+}
+.btnTelegram:hover {
+  background: var(--p-fg);
+  color: var(--p-bg);
+}
+.btnTelegram:focus-visible {
+  outline: 2px solid var(--p-fg);
+  outline-offset: 2px;
+}
+.btnTelegramHandle {
+  margin-left: auto;
+  font-weight: 400;
+  opacity: 0.6;
+}
+/* Form extras (checkboxes: «дата ще не точна», consent) */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--p-muted);
+  cursor: pointer;
+}
+.check input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--p-fg);
+}
+.check a {
+  color: var(--p-fg);
+  text-underline-offset: 3px;
+}
+.sentNote {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--p-muted);
+}
+
+/* ---- reviews: place, date, the couple's album ---- */
+.reviewMeta {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--p-muted);
+}
+.reviewAlbum {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 4px;
+  font-weight: 400;
+  text-underline-offset: 4px;
+}
+
+/* ---- about video ---- */
+.aboutVideo {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  aspect-ratio: 16 / 9;
+  margin: 24px 0 0;
+  border-radius: var(--p-radius);
+  background: var(--p-sunk);
+  object-fit: cover;
+}
+
+/* ---- FAQ ---- */
+.faq {
+  max-width: 52rem;
+  border-top: 1px solid var(--p-line);
+}
+.faqItem {
+  border-bottom: 1px solid var(--p-line);
+}
+.faqQ {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.faqQ::-webkit-details-marker {
+  display: none;
+}
+.faqQ::after {
+  content: '+';
+  flex-shrink: 0;
+  font-family: var(--p-serif);
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--p-muted);
+  transition: transform 0.25s var(--p-ease);
+}
+.faqItem[open] .faqQ::after {
+  transform: rotate(45deg);
+}
+.faqQ:focus-visible {
+  outline: 2px solid var(--p-fg);
+  outline-offset: 2px;
+}
+.faqA {
+  max-width: 44rem;
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--p-muted);
+}
+
+/* ---- phones: the booking bar at the bottom ---- */
+.sticky {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sticky {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--p-pad) calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--p-line);
+    background: color-mix(in srgb, var(--p-bg) 94%, transparent);
+    backdrop-filter: blur(8px);
+    transform: translateY(110%);
+    transition: transform 0.3s var(--p-ease);
+  }
+  .sticky[data-show] {
+    transform: none;
+  }
+  .sticky .btn {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+  .stickyNote {
+    font-size: 13px;
+    color: var(--p-muted);
+  }
+  .sticky:not([data-show]) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .sticky {
+    transition: none;
+  }
+}
+
+/* Phones: the page grew with «Що буде далі» and FAQ — keep it short. */
+@media (max-width: 760px) {
+  .root {
+    --p-section: 64px;
+  }
+  .nextStepText,
+  .contactFrom {
+    display: none;
+  }
+  .nextSteps {
+    gap: 8px;
+  }
+  .nextSteps li {
+    align-items: center;
+  }
+  .aboutImg {
+    --r: 1 / 1 !important;
+  }
+}
+
+/* Phones: «Подарунки та друк» added — tighter about text and gift stage. */
+@media (max-width: 760px) {
+  .aboutText {
+    font-size: 20px;
+  }
+  .giftStage {
+    aspect-ratio: 2 / 1;
+  }
+  .giftTitle {
+    font-size: 21px;
+  }
+}
+@media (max-width: 760px) {
+  .root {
+    --p-section: 56px;
+  }
+  .giftText {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .termsItem {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .contactItem a {
+    min-height: 64px;
+    padding-block: 8px;
+  }
+  .contactList {
+    margin: 20px 0;
+  }
+  .next {
+    margin-top: 20px;
+    padding: 16px;
+  }
+  .nextSteps {
+    margin-top: 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .aboutImg {
+    --r: 6 / 5 !important;
   }
 }

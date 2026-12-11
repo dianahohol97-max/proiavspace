@@ -256,6 +256,10 @@ export default async function PublicSitePage({
     telephone: content.contact.phone || undefined,
     priceRange: prices.length ? `${Math.min(...prices)}–${Math.max(...prices)} UAH` : undefined,
     inLanguage: ['uk', ...rawContent.settings.languages].filter(isLocale),
+    // «Де знімаю» → the places the business serves (local search).
+    areaServed: content.hero.areas
+      ? content.hero.areas.split(/[,·;]/).map((x) => x.trim()).filter(Boolean).slice(0, 12)
+      : content.hero.city || undefined,
     makesOffer: rawContent.pricing.items.length
       ? rawContent.pricing.items.map((i) => ({
           '@type': 'Offer',

@@ -250,11 +250,21 @@ function pk(
     ...(featured ? { featured: true } : {}),
   }
 }
-const AYuliaSerhii: PortfolioAlbumRef = { id: 'yulia-serhii', title: 'Юлія і Сергій', date: 'серпень 2026', place: 'Карпати' }
+const AYuliaSerhii: PortfolioAlbumRef = {
+  id: 'yulia-serhii',
+  title: 'Юлія і Сергій',
+  date: 'серпень 2026',
+  place: 'Карпати',
+}
 const AOlenaMark: PortfolioAlbumRef = { id: 'olena-mark', title: 'Олена і Марк', date: 'жовтень 2026', place: 'Львів' }
 const ASofiaDenys: PortfolioAlbumRef = { id: 'sofia-denys', title: 'Софія і Денис', date: 'червень 2026', place: 'Ботанічний сад' }
 const AMariaOstap: PortfolioAlbumRef = { id: 'maria-ostap', title: 'Марія і Остап', date: 'вересень 2026', place: 'Чорногора' }
-const AHnatiuk: PortfolioAlbumRef = { id: 'hnatiuk', title: 'Родина Гнатюк', date: 'липень 2026', place: 'Брюховичі' }
+const AHnatiuk: PortfolioAlbumRef = {
+  id: 'hnatiuk',
+  title: 'Родина Гнатюк',
+  date: 'липень 2026',
+  place: 'Брюховичі',
+}
 const APiknik: PortfolioAlbumRef = { id: 'piknik', title: 'Пікнік у саду', date: 'травень 2026', place: 'Винники' }
 const ANedilia: PortfolioAlbumRef = { id: 'nedilia', title: 'Неділя в полі', date: 'серпень 2026', place: 'Пустомити' }
 const AChervone: PortfolioAlbumRef = { id: 'chervone', title: 'Червоне світло', date: 'листопад 2026', place: 'студія' }
@@ -1403,6 +1413,7 @@ export const THEME_DEMOS: ThemeDemo[] = [
         subtitle: 'Живі кадри без постановок — історія вашого дня, що розгортається кадр за кадром',
         imageId: '1',
         city: 'Львів',
+        areas: 'Львів, Карпати, виїзд по Україні та Європі',
         directions: ['Весілля', 'Love story', 'Сімейні'],
       },
       about: {
@@ -1417,9 +1428,30 @@ export const THEME_DEMOS: ThemeDemo[] = [
       },
       testimonials: {
         items: [
-          { names: 'Соломія і Андрій', text: 'Ми відкрили галерею й гортали її годину без зупинки. Кожен кадр — наш день, яким ми його відчували.', photoId: '11' },
-          { names: 'Родина Гнатюк', text: 'Діти забули про камеру за п’ять хвилин. Марта зловила все, що ми хотіли запам’ятати.', photoId: '23' },
-          { names: 'Софія і Денис', text: 'Боялися, що будемо скуті, а вийшла просто прогулянка, після якої лишилися найкращі фото нас двох.', photoId: '14' },
+          {
+            names: 'Юлія і Сергій',
+            text: 'Ми відкрили галерею й гортали її годину без зупинки. Кожен кадр — наш день, яким ми його відчували.',
+            photoId: '1',
+            place: 'Карпати',
+            date: 'серпень 2026',
+            albumId: 'yulia-serhii',
+          },
+          {
+            names: 'Родина Гнатюк',
+            text: 'Діти забули про камеру за п’ять хвилин. Марта зловила все, що ми хотіли запам’ятати.',
+            photoId: '23',
+            place: 'Брюховичі',
+            date: 'липень 2026',
+            albumId: 'hnatiuk',
+          },
+          {
+            names: 'Софія і Денис',
+            text: 'Боялися, що будемо скуті, а вийшла просто прогулянка, після якої лишилися найкращі фото нас двох.',
+            photoId: '14',
+            place: 'Ботанічний сад',
+            date: 'червень 2026',
+            albumId: 'sofia-denys',
+          },
         ],
       },
       pricing: {
@@ -1430,7 +1462,40 @@ export const THEME_DEMOS: ThemeDemo[] = [
           { name: 'Весільний день', price: '3 000 ₴', unit: 'hour', includes: ['від 6 годин', 'репортаж і портрети', 'онлайн-галерея для гостей'] },
         ],
       },
-      contact: { email: 'marta@example.com', phone: '+380 67 555 12 34', instagram: '@marta.svitlo', telegram: 'marta_svitlo', bookingUrl: '' },
+      gifts: {
+        enabled: true,
+        items: [
+          { kind: 'certificate', enabled: true, title: 'Подарунковий сертифікат', text: 'Прогулянка для двох чи для родини — на річницю, весілля друзів або просто так.', price: 'від 2 500 ₴', imageId: '14' },
+          { kind: 'book', enabled: true, title: 'Фотокнига', text: 'Ваша зйомка у твердій палітурці: 30×30, 40 сторінок, макет я збираю сама.', price: 'від 3 800 ₴', imageId: '1' },
+          { kind: 'prints', enabled: true, title: 'Друк і рамки', text: 'Матовий бавовняний папір, біле паспарту, 20×30 і 30×45.', price: 'від 450 ₴', imageId: '23' },
+        ],
+      },
+      process: {
+        steps: [
+          { title: 'Знайомство', text: 'Короткий дзвінок на 15 хвилин: ваша дата, ідея й локації' },
+          { title: 'Дата за вами', text: 'Після передоплати 30% я ставлю дату в календар' },
+          { title: 'Зйомка', text: 'Без постановок; план дня допоможу скласти' },
+          { title: 'Галерея', text: '30 кадрів за 3 дні, уся зйомка — за 3 тижні' },
+        ],
+      },
+      faq: {
+        items: [
+          { q: 'За скільки бронювати дату?', a: 'Весілля — за 6–10 місяців, особливо на травень–вересень. Love story і сімейні — зазвичай за 2–4 тижні.' },
+          { q: 'Чи можна оплатити частинами?', a: 'Так: 30% при бронюванні, решту — у день зйомки або двома платежами до неї.' },
+          { q: 'А якщо буде дощ?', a: 'Перенесемо прогулянку без доплат або знімемо під парасолями — інколи це найкращі кадри.' },
+          { q: 'Скільки фото ми отримаємо?', a: 'Залежить від пакета: від 40 кадрів за годину до 500+ за весільний день. Усі — в ретуші, в онлайн-галереї.' },
+          { q: 'Ви їздите в інші міста?', a: 'Так, по Україні та Європі. Дорогу й проживання рахуємо окремо, без націнки.' },
+          { q: 'Чи можна замовити друк і фотокнигу?', a: 'Так, прямо з галереї: відбитки, рамки й книга з вашими кадрами.' },
+        ],
+      },
+      contact: {
+        email: 'marta@example.com',
+        phone: '+380 67 555 12 34',
+        instagram: '@marta.svitlo',
+        telegram: 'marta_svitlo',
+        bookingUrl: '',
+        replyTime: 'протягом доби, зазвичай за кілька годин',
+      },
     }),
     get freeDates() {
       return sampleFreeDates()

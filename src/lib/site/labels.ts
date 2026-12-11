@@ -68,6 +68,15 @@ export function siteLabelsFromDict(dict: Dictionary, locale: string): SiteLabels
     contactLead: p.contactLead,
     moreWork: p.moreWork,
     datesHint: p.datesHint,
+    fromPrice: p.fromPrice,
+    datesLeft: p.datesLeft,
+    faqTitle: p.faqTitle,
+    areasLabel: p.areasLabel,
+    nextTitle: p.nextTitle,
+    replyIn: p.replyIn,
+    orTelegram: p.orTelegram,
+    orWord: p.orWord,
+    privacyLink: dict.pages.sitePrivacy,
   }
 }
 
@@ -91,5 +100,9 @@ export function leadFormLabelsFromDict(dict: Dictionary): LeadFormLabels {
     certNominal: p.certNominal,
     certTo: p.certTo,
     certFrom: p.certFrom,
+    place: p.leadPlace,
+    flexible: p.leadFlexible,
+    replyVia: p.leadReplyVia,
+    consent: p.consentText,
   }
 }

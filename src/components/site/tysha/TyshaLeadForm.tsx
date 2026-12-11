@@ -32,6 +32,7 @@ export function TyshaLeadForm({
   shootTypes,
   certificateTopic,
   skin,
+  extras = {},
 }: {
   handle: string | null
   labels: LeadFormLabels
@@ -42,6 +43,18 @@ export function TyshaLeadForm({
   certificateTopic?: string
   /** Class names of another theme (e.g. «Опівніч»); defaults to «Тиша». */
   skin?: Skin
+  /** Optional fields a theme turns on («Потік»): venue, «date not fixed yet»,
+   *  how to reply (options), a required consent with a privacy link, and a
+   *  line under «sent» (e.g. the promised reply time). All fold into the message. */
+  extras?: {
+    place?: boolean
+    flexible?: boolean
+    replyVia?: string[]
+    consent?: boolean
+    privacyHref?: string
+    privacyLabel?: string
+    sentNote?: string
+  }
 }) {
   const t = skin ?? tysha
   const still = useStill()
@@ -94,6 +107,9 @@ export function TyshaLeadForm({
     const details = [
       date ? `${labels.date ?? 'Дата'}: ${formatDate(date)}` : '',
       type ? `${labels.shootType ?? 'Тип'}: ${type}` : '',
+      get('flexible') ? (labels.flexible ?? '') : '',
+      get('place') ? `${labels.place ?? 'Місце'}: ${get('place')}` : '',
+      get('reply_via') ? `${labels.replyVia ?? 'Відповісти'}: ${get('reply_via')}` : '',
       ...(isCertificate
         ? [
             get('cert_nominal') ? `${labels.certNominal ?? 'Номінал'}: ${get('cert_nominal')}` : '',
@@ -153,6 +169,7 @@ export function TyshaLeadForm({
             />
           </svg>
           <p className={t.sentText}>{labels.sent}</p>
+          {extras.sentNote && <p className={t.sentNote}>{extras.sentNote}</p>}
         </m.div>
       ) : (
         <m.form
@@ -262,6 +279,35 @@ export function TyshaLeadForm({
               {labels.shootType ?? 'Тип зйомки'}
             </label>
           </div>
+          {extras.flexible && (
+            <label className={`${t.check} ${t.formFull}`} htmlFor={id('flexible')}>
+              <input suppressHydrationWarning id={id('flexible')} name="flexible" type="checkbox" value="1" />
+              <span>{labels.flexible}</span>
+            </label>
+          )}
+          {extras.place && (
+            <div className={t.field}>
+              <input suppressHydrationWarning id={id('place')} name="place" className={t.input} maxLength={120} placeholder=" " />
+              <label htmlFor={id('place')} className={t.floatLabel}>
+                {labels.place}
+              </label>
+            </div>
+          )}
+          {extras.replyVia && extras.replyVia.length > 0 && (
+            <div className={t.field}>
+              <select suppressHydrationWarning id={id('reply_via')} name="reply_via" className={t.input} defaultValue="">
+                <option value="">—</option>
+                {extras.replyVia.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor={id('reply_via')} className={`${t.floatLabel} ${t.floatLabelUp}`}>
+                {labels.replyVia}
+              </label>
+            </div>
+          )}
           {isCertificate &&
             (['cert_nominal', 'cert_to', 'cert_from'] as const).map((name) => (
               <div key={name} className={`${t.field} ${name === 'cert_nominal' ? t.formFull : ''}`}>
@@ -307,6 +353,22 @@ export function TyshaLeadForm({
             </label>
           </div>
           {labels.contactHint && <p className={`${t.formHint} ${t.formFull}`}>{labels.contactHint}</p>}
+          {extras.consent && labels.consent && (
+            <label className={`${t.check} ${t.formFull}`} htmlFor={id('consent')}>
+              <input suppressHydrationWarning id={id('consent')} name="consent" type="checkbox" required />
+              <span>
+                {labels.consent}
+                {extras.privacyHref && (
+                  <>
+                    {' '}
+                    <a href={extras.privacyHref} target="_blank" rel="noopener">
+                      {extras.privacyLabel}
+                    </a>
+                  </>
+                )}
+              </span>
+            </label>
+          )}
           <div className={`${t.formActions} ${t.formFull}`}>
             <button type="submit" className={t.submit} disabled={status === 'busy'}>
               {status === 'busy' ? (labels.sending ?? labels.send) : labels.send}

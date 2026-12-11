@@ -201,6 +201,15 @@ export interface SiteLabels {
   contactLead?: string
   moreWork?: string
   datesHint?: string
+  fromPrice?: string
+  datesLeft?: string
+  faqTitle?: string
+  areasLabel?: string
+  nextTitle?: string
+  replyIn?: string
+  orTelegram?: string
+  orWord?: string
+  privacyLink?: string
 }
 
 /** One selectable language in a site's switcher. */

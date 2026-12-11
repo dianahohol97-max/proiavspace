@@ -67,7 +67,7 @@ export interface CardData {
   terms: { key: 'prepayment' | 'delivery' | 'travel' | 'bring'; label: string; text: string }[]
   gifts: CardGift[]
   certificateTopic?: string
-  reviews: { text: string; names: string; photo?: Photo }[]
+  reviews: { text: string; names: string; photo?: Photo; place?: string; date?: string; albumId?: string }[]
   contactLinks: CardContactLink[]
   bookHref: string
   /** Topics for the form: packages, then enabled gifts. */
@@ -182,7 +182,14 @@ export function buildCard({
     : []
   const certificateTopic = gifts.find((g) => g.kind === 'certificate')?.title
 
-  const reviews = content.testimonials.items.slice(0, 3).map((r) => ({ text: r.text, names: r.names, photo: byId(r.photoId) }))
+  const reviews = content.testimonials.items.slice(0, 3).map((r) => ({
+    text: r.text,
+    names: r.names,
+    photo: byId(r.photoId),
+    ...(r.place ? { place: r.place } : {}),
+    ...(r.date ? { date: r.date } : {}),
+    ...(r.albumId ? { albumId: r.albumId } : {}),
+  }))
 
   const c = content.contact
   const instagram = c.instagram.replace(/^@/, '')
