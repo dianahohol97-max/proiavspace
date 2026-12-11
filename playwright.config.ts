@@ -25,10 +25,13 @@ const E2E_DIR = join(__dirname, 'tests', 'e2e')
 const THEME_SPECS = readdirSync(E2E_DIR).filter(
   (file) => file.endsWith('.spec.ts') && /e2e\/themes|cardSuite/.test(readFileSync(join(E2E_DIR, file), 'utf8'))
 )
+// Booking is shelved behind the same flag as sites (src/lib/features/sites.ts):
+// its spec runs only in the sites pass.
+const SITES_ONLY_SPECS = [...THEME_SPECS, 'booking-schedule.spec.ts']
 
 export default defineConfig({
   testDir: './tests/e2e',
-  ...(SITES ? { testMatch: [...THEME_SPECS, 'hide-sites.spec.ts'] } : { testIgnore: THEME_SPECS }),
+  ...(SITES ? { testMatch: [...SITES_ONLY_SPECS, 'hide-sites.spec.ts'] } : { testIgnore: SITES_ONLY_SPECS }),
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
