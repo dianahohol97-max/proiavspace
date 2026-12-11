@@ -5,6 +5,16 @@ import { usePathname } from 'next/navigation'
 import { locales, localeLabels, localeNames, type Locale } from '@/lib/i18n/config'
 
 /**
+ * Where a language link goes: the same page in that language, or — when the
+ * page exists only in some languages (`available`, e.g. Ukrainian-only
+ * product pages and author pages) — that language's home page, never a 404.
+ */
+function langHref(l: Locale, rest: string, available?: readonly Locale[]): string {
+  if (available && !available.includes(l)) return `/${l}`
+  return `/${l}${rest}`
+}
+
+/**
  * Language switcher as a compact dropdown: the trigger shows the current
  * language, the menu lists the rest. Keeps the current path and swaps the
  * leading /{locale} segment, so a visitor stays on the same page in their
@@ -15,6 +25,7 @@ export function LangPicker({
   full = false,
   label = 'Language',
   up = false,
+  available,
 }: {
   current: Locale
   /** Endonyms («Polski», «Deutsch») instead of codes — the dashboard. */
@@ -23,6 +34,8 @@ export function LangPicker({
   label?: string
   /** Open the menu upwards (pickers at the bottom of a sidebar). */
   up?: boolean
+  /** Languages this page exists in; others link to their home page. Default: all. */
+  available?: readonly Locale[]
 }) {
   const names = full ? localeNames : localeLabels
   const pathname = usePathname()
@@ -50,7 +63,7 @@ export function LangPicker({
         {locales.map((l) => (
           <Link
             key={l}
-            href={`/${l}${rest}`}
+            href={langHref(l, rest, available)}
             hrefLang={l}
             aria-current={l === current ? 'true' : undefined}
             className="px-4 py-2 no-underline transition-colors hover:bg-[#0d0c0a0a]"
@@ -73,11 +86,14 @@ export function LangList({
   label = 'Language',
   className,
   onNavigate,
+  available,
 }: {
   current: Locale
   label?: string
   className?: string
   onNavigate?: () => void
+  /** Languages this page exists in; others link to their home page. Default: all. */
+  available?: readonly Locale[]
 }) {
   const pathname = usePathname()
   const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/'
@@ -86,7 +102,7 @@ export function LangList({
       {locales.map((l) => (
         <li key={l}>
           <Link
-            href={`/${l}${rest}`}
+            href={langHref(l, rest, available)}
             hrefLang={l}
             lang={l}
             aria-current={l === current ? 'true' : undefined}

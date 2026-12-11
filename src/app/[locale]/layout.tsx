@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { isLocale, locales } from '@/lib/i18n/config'
+import { defaultLocale, isLocale, locales } from '@/lib/i18n/config'
 import { getDictionary } from '@/lib/i18n'
 import { brandOgImage } from '@/lib/seo/pages'
 import { BASE_URL, BRAND, OG_LOCALE, isIndexedLocale } from '@/lib/seo/site'
@@ -60,7 +60,13 @@ export default function LocaleLayout({
   children: React.ReactNode
   params: { locale: string }
 }) {
-  if (!isLocale(params.locale)) notFound()
+  // The 404 page (./not-found.tsx) is rendered through this root layout
+  // WITHOUT route params: calling notFound() for a missing locale there
+  // throws inside the 404 itself and leaves an empty error page. A missing
+  // locale falls back to the default (the 404 view corrects <html lang>);
+  // a wrong one is still a 404.
+  if (params.locale !== undefined && !isLocale(params.locale)) notFound()
+  const locale = isLocale(params.locale) ? params.locale : defaultLocale
 
   return (
     // translate="no" + notranslate app-wide: browser machine translation
@@ -69,7 +75,7 @@ export default function LocaleLayout({
     // the still-active translator → fatal removeChild/appendChild and a white
     // screen (reproduced 1:1 in a headless simulation). The app ships its own
     // localization (uk/en + per-site languages), so MT adds nothing here.
-    <html lang={params.locale} translate="no" className="notranslate">
+    <html lang={locale} translate="no" className="notranslate">
       <body className="min-h-screen bg-bg text-fg antialiased">
         {children}
         {/* Lightweight crash telemetry: on the first uncaught client error per

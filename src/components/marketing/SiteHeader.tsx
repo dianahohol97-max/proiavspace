@@ -21,7 +21,16 @@ export async function marketingHeaderLabels(locale: Locale): Promise<MarketingHe
 }
 
 /** Header for inner marketing pages (pricing, blog, help, product pages) — the landing's header. */
-export async function SiteHeader({ locale: requested, current }: { locale: string; current?: string }) {
+export async function SiteHeader({
+  locale: requested,
+  current,
+  languages,
+}: {
+  locale: string
+  current?: string
+  /** Languages this page exists in; default: all. */
+  languages?: readonly Locale[]
+}) {
   const locale: Locale = isLocale(requested) ? requested : 'uk'
   return (
     <MarketingHeader
@@ -29,6 +38,7 @@ export async function SiteHeader({ locale: requested, current }: { locale: strin
       links={primaryNav(locale)}
       labels={await marketingHeaderLabels(locale)}
       current={current}
+      languages={languages}
       // Inner pages sit in max-w-5xl columns.
       maxWidth={1024}
     />

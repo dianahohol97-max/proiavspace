@@ -34,6 +34,7 @@ export function MarketingHeader({
   current,
   onLanding = false,
   maxWidth = 1180,
+  languages,
 }: {
   locale: Locale
   links: NavLink[]
@@ -44,6 +45,8 @@ export function MarketingHeader({
   onLanding?: boolean
   /** Content width of the page under the header, so the logo lines up. */
   maxWidth?: number
+  /** Languages this page exists in (the switcher sends others to their home). */
+  languages?: readonly Locale[]
 }) {
   const authed = useAuthed()
   const [open, setOpen] = useState(false)
@@ -145,7 +148,7 @@ export function MarketingHeader({
           <div className={h.actions}>
             <AuthNav locale={locale} labels={labels} authed={authed} linkClassName={h.signIn} ctaClassName={h.cta} />
             <span className={h.lang}>
-              <LangPicker current={locale} label={labels.language} />
+              <LangPicker current={locale} label={labels.language} available={languages} />
             </span>
             <button
               ref={buttonRef}
@@ -194,7 +197,7 @@ export function MarketingHeader({
           </nav>
           <div className={h.panelLang} style={{ maxWidth }}>
             <span className={h.panelLangLabel}>{labels.language}</span>
-            <LangList current={locale} label={labels.language} className={h.langList} onNavigate={onItem} />
+            <LangList current={locale} label={labels.language} className={h.langList} onNavigate={onItem} available={languages} />
           </div>
         </div>
       </div>

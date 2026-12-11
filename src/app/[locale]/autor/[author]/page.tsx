@@ -65,7 +65,7 @@ export default async function AuthorPage({ params }: { params: { locale: string;
   return (
     <main className="min-h-screen">
       <JsonLd data={jsonLd} />
-      <SiteHeader locale="uk" current="/uk/blog" />
+      <SiteHeader locale="uk" current="/uk/blog" languages={['uk']} />
       <Breadcrumbs
         items={[
           { name: 'проЯв', path: '/uk' },
