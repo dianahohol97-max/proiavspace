@@ -67,3 +67,13 @@ export function galleryAssetsClient(
   if (!gallery.has_password) return supabase
   return createSupabaseAdminClient() ?? supabase
 }
+
+/**
+ * Client selections (set_selection / list_selections) are executable only by
+ * the service role since 0073: the anon key could otherwise call them
+ * directly and pick photos in a password gallery without unlocking it. Call
+ * this only after isGalleryUnlocked() passed.
+ */
+export function selectionsClient(fallback: SupabaseClient): SupabaseClient {
+  return createSupabaseAdminClient() ?? fallback
+}

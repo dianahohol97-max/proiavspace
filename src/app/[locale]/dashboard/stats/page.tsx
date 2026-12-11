@@ -1,3 +1,4 @@
+import { intlLocale } from '@/lib/i18n/format'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { isAdminEmail } from '@/lib/admin'
@@ -13,6 +14,7 @@ import {
 import { IMPORT_PROMO } from '@/lib/promo'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { SupportRequestsAdmin } from '@/components/support/SupportRequestsAdmin'
 
 export const dynamic = 'force-dynamic'
 
@@ -154,7 +156,7 @@ export default async function StatsPage({ params }: { params: { locale: string }
       admin
         .from('promo_grants')
         .select('user_id, ends_at, autopay_at')
-        .returns<{ user_id: string; ends_at: string; autopay_at: string | null }[]>(),
+        .returns<{ user_id: string | null; ends_at: string; autopay_at: string | null }[]>(), // null: account deleted, slot still taken (0056)
       admin
         .from('partner_periods')
         .select('user_id, plan, starts_at, ends_at, note, applied_at')
@@ -217,7 +219,7 @@ export default async function StatsPage({ params }: { params: { locale: string }
     gallery: galleryPlanName[p.plan as GalleryPlanId] ?? p.plan,
     site: sitePlanName[p.site_plan as SitePlanId] ?? p.site_plan,
     storage: formatGb(p.storage_used_bytes ?? 0),
-    joined: new Date(p.created_at).toLocaleDateString(locale === 'uk' ? 'uk-UA' : 'en-GB', {
+    joined: new Date(p.created_at).toLocaleDateString(intlLocale(locale), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -301,7 +303,7 @@ export default async function StatsPage({ params }: { params: { locale: string }
     .reduce((sum, b) => sum + Number(b.price_uah), 0)
 
   const dateFmt = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale === 'uk' ? 'uk-UA' : 'en-GB', {
+    new Date(iso).toLocaleDateString(intlLocale(locale), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -363,6 +365,9 @@ export default async function StatsPage({ params }: { params: { locale: string }
         )}
         {tile(uk ? 'Промо: з автоплатежем' : 'Promo: auto-payment', promoAutopay)}
       </div>
+
+      {/* --- support requests (migration 0069) --- */}
+      <SupportRequestsAdmin admin={admin} locale={locale} />
 
       {/* --- growth / galleries / photos --- */}
       <section className="mt-12">

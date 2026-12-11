@@ -1,7 +1,7 @@
 /**
  * Legal documents (public offer + privacy policy) rendered at /[locale]/oferta
- * and /[locale]/privacy. Ukrainian is primary; English is the fallback for all
- * other locales.
+ * and /[locale]/privacy. Ukrainian is primary and the only legally binding
+ * edition; translations live in ./locales and say so in `reviewNote`.
  *
  * Business details are filled in (ФОП Гоголь Діана Іванівна). By choice, the
  * РНОКПП and full address are NOT published — they are provided in the
@@ -11,6 +11,14 @@
  */
 
 import { SUPPORT_EMAIL } from '@/lib/email-layout'
+import { ENTITY, GOOGLE_USER_DATA_POLICY, PRIVACY_UPDATED, UPDATED } from './entity'
+import { pl } from './locales/pl'
+import { de } from './locales/de'
+import { es } from './locales/es'
+import { fr } from './locales/fr'
+import { it } from './locales/it'
+import { ro } from './locales/ro'
+import { pt } from './locales/pt'
 
 export interface LegalSection {
   heading: string
@@ -31,8 +39,6 @@ export interface LegalCopy {
   reviewNote: string
 }
 
-const ENTITY = 'ФОП Гоголь Діана Іванівна'
-const UPDATED = '29.09.2026'
 
 const uk: LegalCopy = {
   backToHome: '← На головну',
@@ -121,7 +127,7 @@ const uk: LegalCopy = {
   },
   privacy: {
     title: 'Політика конфіденційності',
-    updated: `Редакція від ${UPDATED}`,
+    updated: `Редакція від ${PRIVACY_UPDATED}`,
     intro:
       `Ця Політика пояснює, які персональні дані обробляє сервіс «проЯв» (${ENTITY}), з якою метою та на яких підставах. Користуючись Сервісом, ви погоджуєтеся з цією Політикою.`,
     sections: [
@@ -176,7 +182,19 @@ const uk: LegalCopy = {
         ],
       },
       {
-        heading: '8. Контакти',
+        heading: '8. Google Календар',
+        paragraphs: [
+          'Підключати Google Календар не обов’язково. Це робить сам фотограф у кабінеті, у розділі «Бронювання». Якщо календар не підключено, Сервіс не отримує жодних даних із Google Календаря.',
+          'Що ми отримуємо з Google: адресу пошти підключеного акаунту (щоб показати в кабінеті, який акаунт підключено); список ваших календарів із назвами (щоб ви обрали, які з них враховувати; назви показуються лише вам у кабінеті й не зберігаються); проміжки «зайнято» в обраних вами календарях. Назв, описів, учасників та інших деталей подій ми не отримуємо.',
+          'Що ми записуємо в Google: коли клієнт бронює зйомку, Сервіс створює подію в календарі фотографа з датою й часом, ім’ям, телефоном і поштою клієнта та вартістю (якщо зйомка платна). Коли фотограф звільняє слот у кабінеті, Сервіс видаляє цю подію.',
+          'Навіщо: щоб клієнти не бачили і не могли забронювати час, зайнятий у вашому календарі, а бронювання з’являлися у вашому календарі.',
+          'Де зберігається: токен доступу до календаря зберігається в базі даних Сервісу в зашифрованому вигляді; адреса пошти акаунту, ідентифікатори обраних календарів і створених подій — там само, у налаштуваннях бронювання вашого акаунту. Проміжки зайнятості в базу не записуються: сервер тримає їх у пам’яті не довше 3 хвилин. Короткочасний ключ доступу, який видає Google, сервер тримає в пам’яті не довше години.',
+          'Як відключити: «Бронювання» → «Google Календар» → «Відключити». Сервіс автоматично відкликає доступ у Google (проЯв зникає зі списку застосунків, яким ви надали доступ), видаляє збережений токен і адресу пошти акаунту й більше не звертається до вашого календаря: не перевіряє зайнятість, не створює й не видаляє події. Якщо Google у цю мить не відповідає, токен однаково видаляється в нас і Сервіс більше не може ним скористатися; тоді доступ можна прибрати й вручну на myaccount.google.com/permissions. Події, створені раніше, лишаються у вашому календарі, і ви можете видалити їх самі. Вибір календарів зберігається, щоб не обирати їх заново при повторному підключенні.',
+          `Використання й передача Сервісом інформації, отриманої з Google API, відповідає Google API Services User Data Policy, зокрема вимогам Limited Use: ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Контакти',
         paragraphs: [
           `З питань конфіденційності: ${SUPPORT_EMAIL}. Володілець: ${ENTITY}.`,
         ],
@@ -187,7 +205,8 @@ const uk: LegalCopy = {
 
 const en: LegalCopy = {
   backToHome: '← Home',
-  reviewNote: '',
+  reviewNote:
+    'This is a translation provided for convenience. The legally binding version is the Ukrainian one; in case of any discrepancy the Ukrainian text prevails. The translation does not create any obligations beyond the Ukrainian version.',
   oferta: {
     title: 'Public Offer (Terms)',
     updated: `Version of ${UPDATED}`,
@@ -264,7 +283,7 @@ const en: LegalCopy = {
   },
   privacy: {
     title: 'Privacy Policy',
-    updated: `Version of ${UPDATED}`,
+    updated: `Version of ${PRIVACY_UPDATED}`,
     intro:
       `This Policy explains what personal data the "proiav" service (${ENTITY}) processes, why, and on what grounds. By using the Service you agree to it.`,
     sections: [
@@ -316,13 +335,31 @@ const en: LegalCopy = {
         ],
       },
       {
-        heading: '8. Contact',
+        heading: '8. Google Calendar',
+        paragraphs: [
+          'Connecting Google Calendar is optional. The photographer does it in the dashboard, under «Booking». If no calendar is connected, the Service receives no data from Google Calendar.',
+          'What we receive from Google: the email address of the connected account (to show in the dashboard which account is connected); the list of your calendars with their names (so you can choose which ones to check; the names are shown only to you in the dashboard and are not stored); the busy time ranges of the calendars you choose. We do not receive event titles, descriptions, attendees or any other event details.',
+          'What we write to Google: when a client books a session, the Service creates an event in the photographer’s calendar with the date and time, the client’s name, phone and email, and the price (for paid sessions). When the photographer frees the slot in the dashboard, the Service deletes that event.',
+          'Why: so that clients do not see and cannot book time that is busy in your calendar, and so that bookings appear in your calendar.',
+          'Where it is stored: the calendar access token is stored in the Service’s database in encrypted form; the account email and the IDs of the chosen calendars and of the created events are stored there too, in your account’s booking settings. Busy time ranges are not written to the database: the server keeps them in memory for no longer than 3 minutes. The short-lived access key issued by Google is kept in server memory for no longer than an hour.',
+          'How to disconnect: «Booking» → «Google Calendar» → «Disconnect». The Service automatically revokes its access at Google (proiav disappears from the list of apps with access to your account), deletes the stored token and the account email, and no longer accesses your calendar: it does not check busy time and does not create or delete events. If Google does not respond at that moment, the token is still deleted on our side and the Service can no longer use it; you can then also remove the access manually at myaccount.google.com/permissions. Events created earlier stay in your calendar; you can delete them yourself. Your calendar choice is kept so you do not have to choose again if you reconnect.',
+          `The Service’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements: ${GOOGLE_USER_DATA_POLICY}`,
+        ],
+      },
+      {
+        heading: '9. Contact',
         paragraphs: [`Privacy questions: ${SUPPORT_EMAIL}. Controller: ${ENTITY}.`],
       },
     ],
   },
 }
 
+const BY_LOCALE: Record<string, LegalCopy> = { uk, en, pl, de, es, fr, it, ro, pt }
+
+/**
+ * Legal texts in the page language. Only the Ukrainian edition is legally
+ * binding; every translation carries a `reviewNote` saying so.
+ */
 export function getLegalCopy(locale: string): LegalCopy {
-  return locale === 'uk' ? uk : en
+  return BY_LOCALE[locale] ?? en
 }

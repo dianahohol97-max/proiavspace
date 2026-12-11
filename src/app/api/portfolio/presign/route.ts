@@ -1,11 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { effectiveGalleryPlan, planStorageBytes } from '@/lib/plans'
-import { getStorage, isVariantContentType, isVariantName, variantExtension } from '@/lib/storage'
+import {
+  getStorage,
+  isVariantContentType,
+  isVariantName,
+  portfolioPrefix,
+  portfolioVariantKey,
+  type VariantName,
+} from '@/lib/storage'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { MAX_PORTFOLIO_BYTES } from '@/lib/uploads'
 
 export const runtime = 'nodejs'
 
-const MAX_PORTFOLIO_BYTES = 100 * 1024 * 1024 // showcase photos, not shoots
 
 interface PresignBody {
   fileName: string
@@ -39,7 +46,8 @@ export async function POST(request: NextRequest) {
   if (!isPresignBody(body)) {
     return NextResponse.json({ error: 'invalid_body' }, { status: 400 })
   }
-  if (!body.contentType.startsWith('image/')) {
+  // SVG can carry script; showcase photos never need it.
+  if (!body.contentType.startsWith('image/') || body.contentType === 'image/svg+xml') {
     return NextResponse.json({ error: 'unsupported_type' }, { status: 415 })
   }
   if (body.sizeBytes <= 0 || body.sizeBytes > MAX_PORTFOLIO_BYTES) {
@@ -68,8 +76,8 @@ export async function POST(request: NextRequest) {
 
   const safeName = body.fileName.normalize('NFKD').replace(/[^\w.\-]+/g, '_').slice(-80)
   const key = body.variant
-    ? `u/${user.id}/portfolio/v/${crypto.randomUUID()}-${body.variant}.${variantExtension(body.contentType)}`
-    : `u/${user.id}/portfolio/${crypto.randomUUID()}-${safeName}`
+    ? portfolioVariantKey(user.id, body.variant as VariantName, body.contentType)
+    : `${portfolioPrefix(user.id)}${crypto.randomUUID()}-${safeName}`
   const { url } = await getStorage().getUploadUrl({
     key,
     contentType: body.contentType,

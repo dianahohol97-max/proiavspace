@@ -183,10 +183,11 @@ export function sitePlanPriceUah(plan: SitePlan, period: BillingPeriod): number 
  */
 export function effectiveGalleryPlan(
   plan: string,
-  graceUntil: string | null | undefined
+  graceUntil: string | null | undefined,
+  now: number = Date.now()
 ): GalleryPlan {
   const known = isGalleryPlanId(plan) ? GALLERY_PLANS[plan] : GALLERY_PLANS.free
-  if (graceUntil && new Date(graceUntil).getTime() < Date.now()) {
+  if (graceUntil && new Date(graceUntil).getTime() < now) {
     return GALLERY_PLANS.free
   }
   return known

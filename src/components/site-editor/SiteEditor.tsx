@@ -1,5 +1,6 @@
 'use client'
 
+import type { Dictionary } from '@/lib/i18n'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -10,7 +11,7 @@ import {
   setPortfolioVisibility,
 } from '@/lib/actions/portfolio'
 import { generateImageVariants } from '@/lib/images/variants'
-import type { SiteContent } from '@/lib/site/content'
+import type { GiftItem, GiftKind, SiteContent } from '@/lib/site/content'
 import { THEME_CATALOG } from '@/lib/site/themes'
 import {
   groupPortfolio,
@@ -33,6 +34,25 @@ export interface EditorLabels {
   heroLegend: string
   heroTitle: string
   heroSubtitle: string
+  heroRole: string
+  heroCity: string
+  heroDirections: string
+  termsLegend: string
+  termsHint: string
+  termsPrepayment: string
+  termsDelivery: string
+  termsTravel: string
+  termsBring: string
+  contactTelegram: string
+  giftsLegend: string
+  giftsHint: string
+  optGifts: string
+  giftShow: string
+  giftKinds: Record<GiftKind, string>
+  giftTitle: string
+  giftText: string
+  giftPrice: string
+  giftPhoto: string
   portfolioLegend: string
   portfolioHint: string
   portfolioUpload: string
@@ -53,6 +73,26 @@ export interface EditorLabels {
   priceName: string
   priceAmount: string
   priceIncludes: string
+  priceFeatured: string
+  aboutPhoto: string
+  photoNone: string
+  processLegend: string
+  processHint: string
+  processTitle: string
+  processText: string
+  processAdd: string
+  testimonialsLegend: string
+  testimonialsHint: string
+  testimonialNames: string
+  testimonialText: string
+  testimonialPhoto: string
+  testimonialAdd: string
+  removeItem: string
+  momentLegend: string
+  momentHint: string
+  momentText: string
+  momentPhoto: string
+  photoAuto: string
   contactLegend: string
   contactEmail: string
   contactPhone: string
@@ -78,6 +118,65 @@ interface Pack {
   name: string
   price: string
   includes: string
+  featured: boolean
+}
+
+/** Packages as saved/previewed: trimmed, empty names dropped. */
+function packsToItems(packs: Pack[]) {
+  return packs
+    .map((p) => ({
+      name: p.name.trim(),
+      price: p.price.trim(),
+      includes: p.includes.split('\n').map((s) => s.trim()).filter(Boolean),
+      ...(p.featured ? { featured: true } : {}),
+    }))
+    .filter((p) => p.name)
+}
+
+/** Compact thumbnail picker over the visible portfolio (portrait, couple photo). */
+function PhotoPicker({
+  items,
+  value,
+  onChange,
+  noneLabel,
+  small = false,
+}: {
+  items: PortfolioItem[]
+  value: string
+  onChange: (id: string) => void
+  noneLabel: string
+  small?: boolean
+}) {
+  return (
+    <div className={`grid gap-2 ${small ? 'grid-cols-8' : 'grid-cols-6'}`}>
+      <button
+        type="button"
+        onClick={() => onChange('')}
+        className={`flex aspect-square items-center justify-center rounded border-2 p-1 text-center text-[9px] leading-tight ${
+          value === '' ? 'border-accent text-accent' : 'border-line text-muted'
+        }`}
+      >
+        {noneLabel}
+      </button>
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => onChange(item.id)}
+          aria-pressed={value === item.id}
+          aria-label={item.caption || item.category || item.id}
+          className={`aspect-square rounded border-2 transition-colors ${
+            value === item.id ? 'border-accent' : 'border-transparent hover:border-line'
+          }`}
+          style={
+            item.previewUrl
+              ? { background: `center / cover no-repeat url("${item.previewUrl}")` }
+              : { background: 'var(--color-border)' }
+          }
+        />
+      ))}
+    </div>
+  )
 }
 
 const inputClass =
@@ -104,6 +203,8 @@ export function SiteEditor({
   siteLabels,
   leadFormLabels,
   labels,
+  studio,
+  platformCredit = false,
 }: {
   locale: Locale
   action: (formData: FormData) => Promise<void>
@@ -119,6 +220,10 @@ export function SiteEditor({
   siteLabels: SiteLabels
   leadFormLabels: LeadFormLabels
   labels: EditorLabels
+  /** Editor wording outside EditorLabels (domain, hero, packages…). */
+  studio: Dictionary['studio']
+  /** Free site plan → preview shows the «Сайт на проЯв» credit like the site. */
+  platformCredit?: boolean
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -141,8 +246,34 @@ export function SiteEditor({
           name: item.name,
           price: item.price,
           includes: item.includes.join('\n'),
+          featured: item.featured === true,
         }))
-      : [{ name: '', price: '', includes: '' }]
+      : [{ name: '', price: '', includes: '', featured: false }]
+  )
+  const [aboutImageId, setAboutImageId] = useState(content.about.imageId)
+  const [heroRole, setHeroRole] = useState(content.hero.role)
+  const [heroCity, setHeroCity] = useState(content.hero.city)
+  const [heroDirections, setHeroDirections] = useState(content.hero.directions.join(', '))
+  const [terms, setTerms] = useState(content.terms)
+  const [giftsOn, setGiftsOn] = useState(content.gifts.enabled)
+  // A never-configured block starts with all three cards switched on (the
+  // site fills default names); after that the photographer's choice stands.
+  const [gifts, setGifts] = useState<GiftItem[]>(() =>
+    content.gifts.items.some((g) => g.title || g.text || g.price || g.enabled)
+      ? content.gifts.items
+      : content.gifts.items.map((g) => ({ ...g, enabled: true }))
+  )
+  const setGift = (i: number, patch: Partial<GiftItem>) =>
+    setGifts((prev) => prev.map((g, k) => (k === i ? { ...g, ...patch } : g)))
+  const [momentText, setMomentText] = useState(content.moment.text)
+  const [momentImageId, setMomentImageId] = useState(content.moment.imageId)
+  const [reviews, setReviews] = useState(content.testimonials.items)
+  const cleanReviews = useMemo(
+    () =>
+      reviews
+        .map((r) => ({ names: r.names.trim(), text: r.text.trim(), photoId: r.photoId }))
+        .filter((r) => r.text),
+    [reviews]
   )
   const [contact, setContact] = useState(content.contact)
   const [languages, setLanguages] = useState<string[]>(content.settings.languages)
@@ -224,30 +355,34 @@ export function SiteEditor({
 
   const previewContent: SiteContent = useMemo(
     () => ({
-      hero: { title: heroTitle, subtitle: heroSubtitle, imageId: heroImageId },
-      albumCovers,
-      about: { text: aboutText },
-      pricing: {
-        items: packs
-          .map((pack) => ({
-            name: pack.name.trim(),
-            price: pack.price.trim(),
-            includes: pack.includes.split('\n').map((s) => s.trim()).filter(Boolean),
-          }))
-          .filter((pack) => pack.name),
+      hero: {
+        title: heroTitle,
+        subtitle: heroSubtitle,
+        imageId: heroImageId,
+        role: heroRole.trim(),
+        city: heroCity.trim(),
+        directions: heroDirections.split(/[,;·\n]+/).map((d) => d.trim()).filter(Boolean).slice(0, 8),
       },
+      terms,
+      gifts: { enabled: giftsOn, items: gifts },
+      albumCovers,
+      about: { text: aboutText, imageId: aboutImageId },
+      pricing: { items: packsToItems(packs) },
+      moment: { text: momentText.trim(), imageId: momentImageId },
+      process: { steps: [] },
+      testimonials: { items: cleanReviews },
       contact,
       translations: content.translations,
       settings: { languages, leadForm, booking },
     }),
-    [heroTitle, heroSubtitle, heroImageId, albumCovers, aboutText, packs, contact, content.translations, languages, leadForm, booking]
+    [heroTitle, heroSubtitle, heroImageId, heroRole, heroCity, heroDirections, terms, giftsOn, gifts, albumCovers, aboutText, aboutImageId, momentText, momentImageId, packs, cleanReviews, contact, content.translations, languages, leadForm, booking]
   )
 
   function setPack(index: number, patch: Partial<Pack>) {
     setPacks((prev) => prev.map((pack, i) => (i === index ? { ...pack, ...patch } : pack)))
   }
   function addPack() {
-    setPacks((prev) => [...prev, { name: '', price: '', includes: '' }])
+    setPacks((prev) => [...prev, { name: '', price: '', includes: '', featured: false }])
   }
   function removePack(index: number) {
     setPacks((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev))
@@ -257,13 +392,13 @@ export function SiteEditor({
     setUploading(files.length)
     for (const file of files) {
       try {
-        const presign = async (variant?: string, blob?: Blob) => {
+        const presign = async (variant?: string, blob?: Blob, variantType = 'image/jpeg') => {
           const response = await fetch('/api/portfolio/presign', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              fileName: variant ? `${variant}.jpg` : file.name,
-              contentType: variant ? 'image/jpeg' : file.type,
+              fileName: variant ? `${variant}.${variantType === 'image/webp' ? 'webp' : 'jpg'}` : file.name,
+              contentType: variant ? variantType : file.type,
               sizeBytes: blob ? blob.size : file.size,
               variant,
             }),
@@ -281,13 +416,15 @@ export function SiteEditor({
         if (!put.ok) throw new Error('put failed')
 
         const variants: Record<string, string> = {}
-        // One decode yields renditions AND the pixel size.
-        const rendered = await generateImageVariants(file)
+        // One decode yields renditions AND the pixel size. `mobile` is the
+        // light ~1080 px WebP (JPEG where the browser can't encode WebP) that
+        // the site serves to phones; like the portfolio preview, no watermark.
+        const rendered = await generateImageVariants(file, undefined, { mobile: true })
         for (const rendition of rendered.variants) {
-          const target = await presign(rendition.name, rendition.blob)
+          const target = await presign(rendition.name, rendition.blob, rendition.contentType)
           const putVariant = await fetch(target.uploadUrl, {
             method: 'PUT',
-            headers: { 'Content-Type': 'image/jpeg' },
+            headers: { 'Content-Type': rendition.contentType },
             body: rendition.blob,
           })
           if (putVariant.ok) variants[rendition.name] = target.key
@@ -335,16 +472,16 @@ export function SiteEditor({
           <div className="flex flex-col gap-2 rounded-lg border border-line bg-bg/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <label className="text-sm font-semibold" htmlFor="se-domain">
-                {locale === 'uk' ? 'Власний домен' : 'Custom domain'}
+                {studio.customDomain}
               </label>
               {initialDomain &&
                 (initialDomainStatus === 'active' ? (
                   <span className="rounded-full bg-green-500/15 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-                    {locale === 'uk' ? '● Підключено' : '● Connected'}
+                    {studio.domainConnected}
                   </span>
                 ) : (
                   <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                    {locale === 'uk' ? '● Очікує підключення' : '● Pending'}
+                    {studio.domainPending}
                   </span>
                 ))}
             </div>
@@ -356,9 +493,7 @@ export function SiteEditor({
               className={inputClass}
             />
             <p className="text-xs leading-relaxed text-muted">
-              {locale === 'uk'
-                ? 'Щоб сайт відкривався на вашому домені, додайте в панелі свого реєстратора домену такі DNS-записи:'
-                : 'To serve your site on your own domain, add these DNS records in your registrar:'}
+              {studio.domainDnsHint}
             </p>
             <div className="rounded-md bg-fg/[0.04] p-3 font-mono text-xs leading-relaxed">
               <div>
@@ -369,9 +504,7 @@ export function SiteEditor({
               </div>
             </div>
             <p className="text-xs leading-relaxed text-muted">
-              {locale === 'uk'
-                ? 'Далі впишіть домен вище й збережіть. Ми підключимо його до 24 годин — SSL-сертифікат випуститься автоматично. Статус зміниться на «Підключено».'
-                : 'Then enter the domain above and save. We connect it within 24 hours — the SSL certificate is issued automatically. The status flips to “Connected”.'}
+              {studio.domainAfterHint}
             </p>
           </div>
           <div className="flex flex-col gap-1">
@@ -408,19 +541,40 @@ export function SiteEditor({
             onChange={(event) => setHeroSubtitle(event.target.value)}
             className={inputClass}
           />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              name="hero_role"
+              defaultValue={content.hero.role}
+              placeholder={labels.heroRole}
+              onChange={(event) => setHeroRole(event.target.value)}
+              className={inputClass}
+            />
+            <input
+              name="hero_city"
+              defaultValue={content.hero.city}
+              placeholder={labels.heroCity}
+              onChange={(event) => setHeroCity(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <input
+            name="hero_directions"
+            defaultValue={content.hero.directions.join(', ')}
+            placeholder={labels.heroDirections}
+            onChange={(event) => setHeroDirections(event.target.value)}
+            className={inputClass}
+          />
 
           {/* Hero photo picker — choose which portfolio photo fills the hero. */}
           <input type="hidden" name="hero_image_id" value={heroImageId} />
           {/* Album covers map {category: assetId}, set via ★ on portfolio photos. */}
           <input type="hidden" name="album_covers" value={JSON.stringify(albumCovers)} />
           <p className="text-xs text-muted">
-            {locale === 'uk' ? 'Фото для головного екрана' : 'Hero photo'}
+            {studio.heroPhoto}
           </p>
           {visiblePortfolio.length === 0 ? (
             <p className="text-xs text-muted">
-              {locale === 'uk'
-                ? 'Спершу завантажте фото в портфоліо нижче.'
-                : 'Upload portfolio photos below first.'}
+              {studio.heroEmpty}
             </p>
           ) : (
             <div className="grid grid-cols-4 gap-2">
@@ -431,14 +585,14 @@ export function SiteEditor({
                   heroImageId === '' ? 'border-accent text-accent' : 'border-line text-muted'
                 }`}
               >
-                {locale === 'uk' ? 'Авто (перше)' : 'Auto (first)'}
+                {studio.heroAuto}
               </button>
               {visiblePortfolio.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setHeroImageId(item.id)}
-                  aria-label={locale === 'uk' ? 'Обрати для hero' : 'Use as hero'}
+                  aria-label={studio.heroPick}
                   className={`aspect-[4/5] rounded border-2 transition-colors ${
                     heroImageId === item.id ? 'border-accent' : 'border-transparent hover:border-line'
                   }`}
@@ -549,15 +703,11 @@ export function SiteEditor({
                                 return (
                                   <button
                                     type="button"
-                                    aria-label={locale === 'uk' ? 'Зробити обкладинкою' : 'Set as cover'}
+                                    aria-label={studio.setCover}
                                     title={
                                       isCover
-                                        ? locale === 'uk'
-                                          ? 'Обкладинка альбому'
-                                          : 'Album cover'
-                                        : locale === 'uk'
-                                          ? 'Зробити обкладинкою'
-                                          : 'Set as cover'
+                                        ? studio.albumCover
+                                        : studio.setCover
                                     }
                                     onClick={() => setAlbumCover(item.category, item.id)}
                                     className={`absolute left-1 top-8 h-6 w-6 place-items-center rounded-full bg-white text-xs shadow ${
@@ -624,6 +774,104 @@ export function SiteEditor({
             onChange={(event) => setAboutText(event.target.value)}
             className={inputClass}
           />
+          <input type="hidden" name="about_image_id" value={aboutImageId} />
+          {visiblePortfolio.length > 0 && (
+            <>
+              <p className="text-xs text-muted">{labels.aboutPhoto}</p>
+              <PhotoPicker
+                items={visiblePortfolio}
+                value={aboutImageId}
+                onChange={setAboutImageId}
+                noneLabel={labels.photoNone}
+              />
+            </>
+          )}
+        </fieldset>
+
+        {/* ---- signature moment: one big frame + a short phrase («Тиша») ---- */}
+        <fieldset className="flex flex-col gap-3 rounded border border-line p-5">
+          <legend className="px-2 text-sm text-muted">{labels.momentLegend}</legend>
+          <p className="text-xs leading-relaxed text-muted">{labels.momentHint}</p>
+          <input
+            name="moment_text"
+            maxLength={160}
+            defaultValue={content.moment.text}
+            placeholder={labels.momentText}
+            onChange={(event) => setMomentText(event.target.value)}
+            className={inputClass}
+          />
+          <input type="hidden" name="moment_image_id" value={momentImageId} />
+          {visiblePortfolio.length > 0 && (
+            <>
+              <p className="text-xs text-muted">{labels.momentPhoto}</p>
+              <PhotoPicker
+                items={visiblePortfolio}
+                value={momentImageId}
+                onChange={setMomentImageId}
+                noneLabel={labels.photoAuto}
+              />
+            </>
+          )}
+        </fieldset>
+
+        {/* ---- «Відгуки» (optional; hidden on the site when empty) ---- */}
+        <fieldset className="flex flex-col gap-3 rounded border border-line p-5">
+          <legend className="px-2 text-sm text-muted">{labels.testimonialsLegend}</legend>
+          <p className="text-xs leading-relaxed text-muted">{labels.testimonialsHint}</p>
+          <input type="hidden" name="testimonials_json" value={JSON.stringify(cleanReviews)} />
+          {reviews.map((review, index) => (
+            <div key={index} className="relative flex flex-col gap-2 rounded border border-line p-3">
+              <button
+                type="button"
+                aria-label={labels.removeItem}
+                title={labels.removeItem}
+                onClick={() => setReviews((prev) => prev.filter((_, i) => i !== index))}
+                className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border border-line bg-bg text-xs hover:border-fg"
+              >
+                ✕
+              </button>
+              <input
+                value={review.names}
+                placeholder={labels.testimonialNames}
+                onChange={(event) =>
+                  setReviews((prev) => prev.map((r, i) => (i === index ? { ...r, names: event.target.value } : r)))
+                }
+                className={inputClass}
+              />
+              <textarea
+                rows={3}
+                value={review.text}
+                placeholder={labels.testimonialText}
+                onChange={(event) =>
+                  setReviews((prev) => prev.map((r, i) => (i === index ? { ...r, text: event.target.value } : r)))
+                }
+                className={inputClass}
+              />
+              {visiblePortfolio.length > 0 && (
+                <>
+                  <p className="text-xs text-muted">{labels.testimonialPhoto}</p>
+                  <PhotoPicker
+                    small
+                    items={visiblePortfolio}
+                    value={review.photoId}
+                    onChange={(id) =>
+                      setReviews((prev) => prev.map((r, i) => (i === index ? { ...r, photoId: id } : r)))
+                    }
+                    noneLabel={labels.photoNone}
+                  />
+                </>
+              )}
+            </div>
+          ))}
+          {reviews.length < 6 && (
+            <button
+              type="button"
+              onClick={() => setReviews((prev) => [...prev, { names: '', text: '', photoId: '' }])}
+              className="self-start rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-fg"
+            >
+              + {labels.testimonialAdd}
+            </button>
+          )}
         </fieldset>
 
         <fieldset className="flex flex-col gap-4 rounded border border-line p-5">
@@ -648,12 +896,10 @@ export function SiteEditor({
                 checked={booking}
                 onChange={(event) => setBooking(event.target.checked)}
               />
-              {locale === 'uk' ? 'Бронювання на сайті' : 'Booking on the site'}
+              {studio.bookingOnSite}
             </label>
             <p className="pl-7 text-xs text-muted">
-              {locale === 'uk'
-                ? 'Показати секцію бронювання, зв’язану з вашою сторінкою бронювання (вільні дати, оплата напряму). Керуйте датами у вкладці «Бронювання».'
-                : 'Show a booking section wired to your own booking page (open dates, direct payment). Manage dates in the “Booking” tab.'}
+              {studio.bookingOnSiteHint}
             </p>
           </div>
         </fieldset>
@@ -733,23 +979,15 @@ export function SiteEditor({
           <input
             type="hidden"
             name="pricing_json"
-            value={JSON.stringify(
-              packs
-                .map((p) => ({
-                  name: p.name.trim(),
-                  price: p.price.trim(),
-                  includes: p.includes.split('\n').map((s) => s.trim()).filter(Boolean),
-                }))
-                .filter((p) => p.name)
-            )}
+            value={JSON.stringify(packsToItems(packs))}
           />
           {packs.map((pack, index) => (
             <div key={index} className="relative flex flex-col gap-2 rounded border border-line p-3">
               {packs.length > 1 && (
                 <button
                   type="button"
-                  aria-label={locale === 'uk' ? 'Видалити пакет' : 'Remove package'}
-                  title={locale === 'uk' ? 'Видалити пакет' : 'Remove package'}
+                  aria-label={studio.removePackage}
+                  title={studio.removePackage}
                   onClick={() => removePack(index)}
                   className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border border-line bg-bg text-xs hover:border-fg"
                 >
@@ -775,6 +1013,19 @@ export function SiteEditor({
                 onChange={(event) => setPack(index, { includes: event.target.value })}
                 className={inputClass}
               />
+              <label className="flex items-center gap-2 text-xs text-muted">
+                <input
+                  type="checkbox"
+                  checked={pack.featured}
+                  onChange={(event) =>
+                    // Only one package carries the badge.
+                    setPacks((prev) =>
+                      prev.map((p, i) => ({ ...p, featured: i === index ? event.target.checked : false }))
+                    )
+                  }
+                />
+                {labels.priceFeatured}
+              </label>
             </div>
           ))}
           <button
@@ -782,8 +1033,98 @@ export function SiteEditor({
             onClick={addPack}
             className="self-start rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-fg"
           >
-            + {locale === 'uk' ? 'Додати пакет' : 'Add package'}
+            + {studio.addPackage}
           </button>
+        </fieldset>
+
+        {/* ---- conditions under the packages ---- */}
+        <fieldset className="flex flex-col gap-3 rounded border border-line p-5">
+          <legend className="px-2 text-sm text-muted">{labels.termsLegend}</legend>
+          <p className="text-xs leading-relaxed text-muted">{labels.termsHint}</p>
+          {(
+            [
+              ['prepayment', labels.termsPrepayment],
+              ['delivery', labels.termsDelivery],
+              ['travel', labels.termsTravel],
+              ['bring', labels.termsBring],
+            ] as const
+          ).map(([key, placeholder]) => (
+            <input
+              key={key}
+              name={`terms_${key}`}
+              maxLength={160}
+              defaultValue={content.terms[key]}
+              placeholder={placeholder}
+              onChange={(event) => setTerms((t) => ({ ...t, [key]: event.target.value }))}
+              className={inputClass}
+            />
+          ))}
+        </fieldset>
+
+        {/* ---- «Подарунки та друк» (optional, off by default) ---- */}
+        <fieldset className="flex flex-col gap-3 rounded border border-line p-5">
+          <legend className="px-2 text-sm text-muted">{labels.giftsLegend}</legend>
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              name="opt_gifts"
+              checked={giftsOn}
+              onChange={(event) => setGiftsOn(event.target.checked)}
+            />
+            {labels.optGifts}
+          </label>
+          <p className="text-xs leading-relaxed text-muted">{labels.giftsHint}</p>
+          <input type="hidden" name="gifts_json" value={JSON.stringify(gifts)} />
+          <div className={`flex-col gap-3 ${giftsOn ? 'flex' : 'hidden'}`}>
+            {gifts.map((gift, i) => (
+              <div key={gift.kind} className="flex flex-col gap-2 rounded border border-line p-3">
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={gift.enabled}
+                    onChange={(event) => setGift(i, { enabled: event.target.checked })}
+                  />
+                  {labels.giftKinds[gift.kind]} · {labels.giftShow}
+                </label>
+                <div className={`flex-col gap-2 ${gift.enabled ? 'flex' : 'hidden'}`}>
+                  <input
+                    value={gift.title}
+                    maxLength={80}
+                    placeholder={`${labels.giftTitle}: ${labels.giftKinds[gift.kind]}`}
+                    onChange={(event) => setGift(i, { title: event.target.value })}
+                    className={inputClass}
+                  />
+                  <textarea
+                    rows={2}
+                    value={gift.text}
+                    maxLength={240}
+                    placeholder={labels.giftText}
+                    onChange={(event) => setGift(i, { text: event.target.value })}
+                    className={inputClass}
+                  />
+                  <input
+                    value={gift.price}
+                    maxLength={40}
+                    placeholder={labels.giftPrice}
+                    onChange={(event) => setGift(i, { price: event.target.value })}
+                    className={inputClass}
+                  />
+                  {visiblePortfolio.length > 0 && (
+                    <>
+                      <p className="text-xs text-muted">{labels.giftPhoto}</p>
+                      <PhotoPicker
+                        small
+                        items={visiblePortfolio}
+                        value={gift.imageId}
+                        onChange={(id) => setGift(i, { imageId: id })}
+                        noneLabel={labels.photoAuto}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </fieldset>
 
         <fieldset className="flex flex-col gap-3 rounded border border-line p-5">
@@ -808,6 +1149,13 @@ export function SiteEditor({
             defaultValue={content.contact.instagram}
             placeholder={labels.contactInstagram}
             onChange={(event) => setContact((c) => ({ ...c, instagram: event.target.value }))}
+            className={inputClass}
+          />
+          <input
+            name="contact_telegram"
+            defaultValue={content.contact.telegram}
+            placeholder={labels.contactTelegram}
+            onChange={(event) => setContact((c) => ({ ...c, telegram: event.target.value }))}
             className={inputClass}
           />
           <input
@@ -856,6 +1204,7 @@ export function SiteEditor({
                   : undefined
               }
               leadForm={leadForm ? { handle: null, labels: leadFormLabels } : undefined}
+              platformCredit={platformCredit}
             />
           </div>
         </div>

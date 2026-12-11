@@ -2,13 +2,20 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getDictionary } from '@/lib/i18n'
 import { isLocale, localeLabels, type Locale } from '@/lib/i18n/config'
+import { sitesEnabled } from '@/lib/features/sites'
 import { jsonLdScript } from '@/lib/jsonld'
 import { localizedSiteContent, parseSiteContent } from '@/lib/site/content'
+import { mobilePreviewSrcSet } from '@/lib/images/srcset'
+import { leadFormLabelsFromDict, siteLabelsFromDict } from '@/lib/site/labels'
+import { loadSiteOwnerExtras } from '@/lib/site/owner'
 import { isThemeId } from '@/lib/site/themes'
 import { getStorage } from '@/lib/storage'
+import { isBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { SiteRenderer, type PortfolioItem, type SiteBooking } from '@/components/site/SiteRenderer'
 import type { PublicSlot } from '@/components/BookingWidget'
+import { hideBusySlots } from '@/lib/booking/availability'
+import { resolveBookHref } from '@/lib/booking/siteCta'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,6 +32,9 @@ interface SiteRow {
 interface PortfolioRow {
   id: string
   preview_key: string | null
+  /** Pixel size stored at upload — get_site_portfolio returns it since 0015. */
+  width: number | null
+  height: number | null
   category: string | null
   caption: string | null
 }
@@ -50,6 +60,8 @@ export async function generateMetadata({
 }: {
   params: { locale: string; handle: string }
 }): Promise<Metadata> {
+  // Shelved (src/lib/features/sites.ts): never indexed while sites are off.
+  if (!sitesEnabled()) return { robots: { index: false, follow: false } }
   const supabase = createSupabaseServerClient()
   const { data } = await supabase.rpc('get_site', { p_handle: params.handle })
   const site = (data as SiteRow[] | null)?.[0]
@@ -128,19 +140,40 @@ export default async function PublicSitePage({
   if (!site || !isThemeId(site.theme)) notFound()
 
   const storage = getStorage()
-  const logoUrl = site.logo_key
+  const logoUrl = isBrandKey(site.logo_key)
     ? await storage.getSignedReadUrl(site.logo_key, { expiresInSeconds: 60 * 60 })
     : null
 
+  // The owner's site plan (for the free-plan credit) and the light `mobile`
+  // renditions are read with the service role — see loadSiteOwnerExtras.
+  const portfolioRows = (portfolioData as PortfolioRow[] | null) ?? []
+  const owner = await loadSiteOwnerExtras(
+    params.handle,
+    portfolioRows.map((row) => row.id)
+  )
   const portfolio: PortfolioItem[] = await Promise.all(
-    ((portfolioData as PortfolioRow[] | null) ?? []).map(async (row) => ({
-      id: row.id,
-      previewUrl: row.preview_key
+    portfolioRows.map(async (row) => {
+      const previewUrl = row.preview_key
         ? await storage.getSignedReadUrl(row.preview_key, { expiresInSeconds: 60 * 60 })
-        : null,
-      category: row.category,
-      caption: row.caption,
-    }))
+        : null
+      const mobileKey = owner.mobileKeys[row.id]
+      const mobileUrl = mobileKey
+        ? await storage.getSignedReadUrl(mobileKey, { expiresInSeconds: 60 * 60 })
+        : null
+      return {
+        id: row.id,
+        previewUrl,
+        category: row.category,
+        caption: row.caption,
+        width: row.width,
+        height: row.height,
+        // «mobile 1080w, preview 2048w»; photos uploaded before the mobile
+        // rendition existed keep just the preview.
+        srcSet: previewUrl
+          ? mobilePreviewSrcSet({ mobileUrl, previewUrl, width: row.width, height: row.height })
+          : undefined,
+      }
+    })
   )
 
   // Structured data for the PHOTOGRAPHER (their business, not ours). A richer
@@ -160,11 +193,16 @@ export default async function PublicSitePage({
       supabase.rpc('get_free_slots', { p_handle: params.handle }),
     ])
     const profile = (profileData as BookingProfileRow[] | null)?.[0] ?? null
-    if (profile) {
+    const slots = profile
+      ? await hideBusySlots(params.handle, (slotsData as PublicSlot[] | null) ?? [])
+      : []
+    // The inline section (and its nav link) appears only when there is
+    // something to book; otherwise the CTA leads to the inquiry form.
+    if (profile && slots.length > 0) {
       booking = {
         handle: params.handle,
         locale,
-        slots: (slotsData as PublicSlot[] | null) ?? [],
+        slots,
         methods: {
           mono: profile.has_mono,
           wfp: profile.has_wfp,
@@ -183,6 +221,7 @@ export default async function PublicSitePage({
           bookButton: dict.publicBooking.bookButton,
           booking: dict.publicBooking.booking,
           slotTaken: dict.publicBooking.slotTaken,
+          slotUnavailable: dict.publicBooking.slotUnavailable,
           bookedTitle: dict.publicBooking.bookedTitle,
           bookedText: dict.publicBooking.bookedText,
           payMono: dict.publicBooking.payMono,
@@ -195,11 +234,13 @@ export default async function PublicSitePage({
       }
     }
   }
-  // The site's «Забронювати зйомку» button scrolls to the inline section when it
-  // renders; otherwise it falls back to the standalone booking page.
-  if (rawContent.settings.booking && !content.contact.bookingUrl) {
-    content.contact.bookingUrl = booking ? '#booking' : `/${locale}/b/${params.handle}`
-  }
+  // «Забронювати дату» in every theme: open dates → the inline #booking
+  // section; otherwise the inquiry form (see resolveBookHref).
+  content.contact.bookingUrl = resolveBookHref({
+    bookingActive: !!booking,
+    customUrl: content.contact.bookingUrl,
+    leadForm: !!rawContent.settings.leadForm,
+  })
   const siteUrl = `${BASE_URL}/${locale}/s/${params.handle}`
   const prices = rawContent.pricing.items
     .map((i) => Number(i.price.replace(/[^\d]/g, '')))
@@ -246,30 +287,22 @@ export default async function PublicSitePage({
         logoUrl={logoUrl}
         portfolio={portfolio}
         booking={booking}
+        platformCredit={owner.sitePlan === 'site_trial'}
         footer={{
           brand: site.display_name ?? (content.hero.title || params.handle),
           year: new Date().getFullYear(),
           links: [
             {
               href: `/${locale}/s/${params.handle}/legal/privacy`,
-              label: locale === 'uk' ? 'Конфіденційність' : 'Privacy',
+              label: dict.pages.sitePrivacy,
             },
             {
               href: `/${locale}/s/${params.handle}/legal/refund`,
-              label: locale === 'uk' ? 'Оплата та повернення' : 'Payment & refunds',
+              label: dict.pages.siteRefund,
             },
           ],
         }}
-        labels={{
-          portfolio: dict.publicSite.portfolio,
-          about: dict.publicSite.about,
-          pricing: dict.publicSite.pricing,
-          contacts: dict.publicSite.contacts,
-          book: dict.publicSite.book,
-          photos: locale === 'uk' ? 'фото' : 'photos',
-          viewSeries: locale === 'uk' ? 'Дивитись серію' : 'View series',
-          close: locale === 'uk' ? 'Закрити' : 'Close',
-        }}
+        labels={siteLabelsFromDict(dict, locale)}
         langSwitch={
           rawContent.settings.languages.length > 0
             ? {
@@ -288,15 +321,7 @@ export default async function PublicSitePage({
           rawContent.settings.leadForm
             ? {
                 handle: params.handle,
-                labels: {
-                  title: dict.publicSite.leadTitle,
-                  name: dict.publicSite.leadName,
-                  contact: dict.publicSite.leadContact,
-                  message: dict.publicSite.leadMessage,
-                  send: dict.publicSite.leadSend,
-                  sent: dict.publicSite.leadSent,
-                  error: dict.publicSite.leadError,
-                },
+                labels: leadFormLabelsFromDict(dict),
               }
             : undefined
         }

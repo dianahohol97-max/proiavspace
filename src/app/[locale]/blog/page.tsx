@@ -140,7 +140,7 @@ function TagChips({ tags }: { tags: string[] }) {
       {tags.slice(0, 3).map((tag) => (
         <span
           key={tag}
-          className="rounded-full bg-[#eceada] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted"
+          className="rounded-full bg-[#eceada] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#5f5d57]"
         >
           {tag}
         </span>

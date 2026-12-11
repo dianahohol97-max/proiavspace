@@ -16,6 +16,15 @@ const nextConfig = {
   // gallery/RSVP app). It sets basePath '/vistela', so the prefix is kept on
   // the way through and its assets resolve.
   // Blog slugs moved to the official Ukrainian transliteration — old URLs 301.
+  // Self-hosted MediaPipe (AI culling): versioned paths, so cache forever.
+  async headers() {
+    return [
+      {
+        source: '/vendor/mediapipe/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ]
+  },
   async redirects() {
     const locales = 'uk|en|pl|de|es|fr|it|ro|pt'
     const out = []
@@ -29,6 +38,31 @@ const nextConfig = {
     out.push({ source: `/:locale(${locales})/themes`, destination: '/:locale/gallery-demo', permanent: false })
     out.push({ source: `/:locale(${locales})/themes/:value`, destination: '/:locale/gallery-demo', permanent: false })
     return out
+  },
+  // Security headers. Public galleries (/g) and photographer sites (/s) may be
+  // embedded on photographers' own websites, so framing is denied only for the
+  // signed-in app (dashboard, login, auth). A full Content-Security-Policy is
+  // not enforced yet: storage (R2/B2), Sentry, payment and Google hosts need a
+  // report-only phase first.
+  async headers() {
+    const base = [
+      { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+    ]
+    const noFraming = [
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+    ]
+    const locales = 'uk|en|pl|de|es|fr|it|ro|pt'
+    return [
+      { source: '/:path*', headers: base },
+      { source: `/:locale(${locales})/dashboard`, headers: noFraming },
+      { source: `/:locale(${locales})/dashboard/:path*`, headers: noFraming },
+      { source: `/:locale(${locales})/login`, headers: noFraming },
+      { source: '/auth/:path*', headers: noFraming },
+    ]
   },
   async rewrites() {
     return {

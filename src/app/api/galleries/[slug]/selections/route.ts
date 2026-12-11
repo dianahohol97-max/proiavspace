@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { isGalleryUnlocked } from '@/lib/gallery-access'
+import { waitUntil } from '@vercel/functions'
+import { isGalleryUnlocked, selectionsClient } from '@/lib/gallery-access'
+import { notifyClientPick } from '@/lib/push/events'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import type { SelectionKind } from '@/lib/types'
 
@@ -55,7 +57,8 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
   // Writes go through a SECURITY DEFINER RPC scoped by the client token: the
   // selections table is no longer directly writable by the anon key, so one
   // visitor can't touch another's picks even by calling PostgREST directly.
-  const { error } = await supabase.rpc('set_selection', {
+  // Service role (0073): the unlock check above is the gate.
+  const { error } = await selectionsClient(supabase).rpc('set_selection', {
     p_slug: params.slug,
     p_asset: body.assetId,
     p_kind: body.kind,
@@ -63,6 +66,10 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
     p_token: clientToken,
   })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  // «Клієнт обрав фото / позначив ретуш» on the photographer's phone (one per
+  // gallery and hour, see lib/push/events). Never holds up the client's tap.
+  if (body.selected) waitUntil(notifyClientPick(gallery.id, body.kind).catch(() => null))
 
   return NextResponse.json({ ok: true })
 }

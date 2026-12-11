@@ -4,6 +4,7 @@ import { isLocale } from '@/lib/i18n/config'
 import { localizedSiteContent, parseSiteContent } from '@/lib/site/content'
 import { isThemeId } from '@/lib/site/themes'
 import { getStorage } from '@/lib/storage'
+import { isOwnBrandKey } from '@/lib/storage/keys'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { SiteRenderer, type PortfolioItem } from '@/components/site/SiteRenderer'
 
@@ -59,8 +60,9 @@ export default async function SitePreviewPage({ params }: { params: { locale: st
   if (!site) notFound()
 
   const storage = getStorage()
-  const logoUrl = profile?.logo_url
-    ? await storage.getSignedReadUrl(profile.logo_url, { expiresInSeconds: 60 * 60 })
+  const logoKey = profile?.logo_url
+  const logoUrl = isOwnBrandKey(user.id, logoKey)
+    ? await storage.getSignedReadUrl(logoKey, { expiresInSeconds: 60 * 60 })
     : null
 
   const portfolio: PortfolioItem[] = await Promise.all(
@@ -97,9 +99,10 @@ export default async function SitePreviewPage({ params }: { params: { locale: st
         pricing: dict.publicSite.pricing,
         contacts: dict.publicSite.contacts,
         book: dict.publicSite.book,
-        photos: locale === 'uk' ? 'фото' : 'photos',
-        viewSeries: locale === 'uk' ? 'Дивитись серію' : 'View series',
-        close: locale === 'uk' ? 'Закрити' : 'Close',
+        photos: dict.pages.sitePhotosCount,
+        locale,
+        viewSeries: dict.pages.viewSeries,
+        close: dict.pages.close,
       }}
       leadForm={
         raw.settings.leadForm

@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { decryptSecret } from '@/lib/booking/secrets'
+import { reportServerError } from '@/lib/sentry/server'
 import { wfpIsPaid } from '@/lib/booking/wayforpay'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
@@ -48,8 +50,17 @@ export async function POST(request: NextRequest) {
       .select('wfp_merchant, wfp_secret')
       .eq('user_id', slot.owner_id)
       .single()
-    if (settings?.wfp_merchant && settings.wfp_secret) {
-      if (await wfpIsPaid(settings.wfp_merchant, settings.wfp_secret, orderReference)) {
+    // Unreadable (not missing) secret → 503 so WayForPay retries; see the
+    // monobank webhook for why acknowledging here would lose a paid slot.
+    let wfpSecret: string | null
+    try {
+      wfpSecret = decryptSecret(settings?.wfp_secret, 'wfp_secret')
+    } catch (error) {
+      reportServerError(error, { area: 'booking.secrets' })
+      return NextResponse.json({ error: 'secret_unreadable' }, { status: 503 })
+    }
+    if (settings?.wfp_merchant && wfpSecret) {
+      if (await wfpIsPaid(settings.wfp_merchant, wfpSecret, orderReference)) {
         await admin
           .from('booking_slots')
           .update({ status: 'paid', paid_at: new Date().toISOString() })

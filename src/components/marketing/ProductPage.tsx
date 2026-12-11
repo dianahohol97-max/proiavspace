@@ -134,7 +134,7 @@ export async function ProductPage({ id, locale: requested }: { id: string; local
   return (
     <main className="min-h-screen">
       <JsonLd data={graph(...nodes)} />
-      <SiteHeader locale={locale} current={path} />
+      <SiteHeader locale={locale} current={path} languages={productPageLanguages(page)} />
       <Breadcrumbs items={crumbs(page, locale)} label={locale === 'uk' ? undefined : 'Breadcrumbs'} />
 
       <header className="mx-auto max-w-5xl px-6 pb-6 pt-10 sm:pt-16">

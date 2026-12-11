@@ -1,9 +1,21 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
+import { viewerCanSeeSites } from '@/lib/features/sites-server'
+import { readSecret } from '@/lib/booking/secrets'
+import { reportServerError } from '@/lib/sentry/server'
 import { monoCreateInvoice } from '@/lib/booking/monobank'
 import { wfpCreateInvoice } from '@/lib/booking/wayforpay'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
+
+/** Constant-time comparison, so the token can't be guessed byte by byte. */
+function sameToken(stored: unknown, given: string): boolean {
+  if (typeof stored !== 'string' || !stored) return false
+  const a = Buffer.from(stored)
+  const b = Buffer.from(given)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
 
 interface PayBody {
   slotId: string
@@ -30,6 +42,8 @@ function isPayBody(value: unknown): value is PayBody {
  * server-side only.
  */
 export async function POST(request: NextRequest) {
+  // Shelved (src/lib/features/sites.ts): 404 unless sites are on or it is the owner.
+  if (!(await viewerCanSeeSites())) return new NextResponse('Not found', { status: 404 })
   const body: unknown = await request.json().catch(() => null)
   if (!isPayBody(body)) {
     return NextResponse.json({ error: 'invalid_body' }, { status: 400 })
@@ -45,7 +59,7 @@ export async function POST(request: NextRequest) {
     .select('id, owner_id, status, booking_token, starts_at, price_uah')
     .eq('id', body.slotId)
     .single()
-  if (!slot || slot.booking_token !== body.bookingToken || slot.status !== 'booked') {
+  if (!slot || !sameToken(slot.booking_token, body.bookingToken) || slot.status !== 'booked') {
     return NextResponse.json({ error: 'not_payable' }, { status: 403 })
   }
   if (Number(slot.price_uah) <= 0) {
@@ -61,6 +75,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'not_configured' }, { status: 404 })
   }
 
+  // Secrets are encrypted at rest; decrypted only here, on the server.
+  const onSecretError = (e: unknown) => reportServerError(e, { area: 'booking.secrets' })
+  const monoToken = readSecret(settings.mono_token, 'mono_token', onSecretError)
+  const wfpSecret = readSecret(settings.wfp_secret, 'wfp_secret', onSecretError)
+
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin
   const locale = body.locale === 'en' ? 'en' : 'uk'
   const redirectUrl = `${appUrl}/${locale}/b/${settings.handle}?paid=1`
@@ -68,10 +87,10 @@ export async function POST(request: NextRequest) {
 
   try {
     if (body.method === 'mono') {
-      if (!settings.mono_enabled || !settings.mono_token) {
+      if (!settings.mono_enabled || !monoToken) {
         return NextResponse.json({ error: 'method_disabled' }, { status: 400 })
       }
-      const invoice = await monoCreateInvoice(settings.mono_token, {
+      const invoice = await monoCreateInvoice(monoToken, {
         amountUah: Number(slot.price_uah),
         reference: slot.id,
         destination,
@@ -85,10 +104,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ url: invoice.pageUrl })
     }
 
-    if (!settings.wfp_enabled || !settings.wfp_merchant || !settings.wfp_secret) {
+    if (!settings.wfp_enabled || !settings.wfp_merchant || !wfpSecret) {
       return NextResponse.json({ error: 'method_disabled' }, { status: 400 })
     }
-    const invoice = await wfpCreateInvoice(settings.wfp_merchant, settings.wfp_secret, {
+    const invoice = await wfpCreateInvoice(settings.wfp_merchant, wfpSecret, {
       amountUah: Number(slot.price_uah),
       orderReference: slot.id,
       productName: destination,

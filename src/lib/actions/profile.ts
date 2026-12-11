@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getStorage } from '@/lib/storage'
+import { isOwnBrandKey, MAX_LOGO_BYTES } from '@/lib/storage/keys'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import type { Locale } from '@/lib/i18n/config'
 
@@ -47,25 +49,46 @@ export async function updateDisplayName(locale: Locale, formData: FormData): Pro
 export async function saveLogoKey(locale: Locale, key: string): Promise<void> {
   const { supabase, user } = await requireUser()
 
-  if (!key.startsWith(`u/${user.id}/brand/`)) {
+  if (!isOwnBrandKey(user.id, key)) {
     throw new Error('Logo key outside your brand prefix')
   }
 
-  // Replace, not accumulate: drop the previous logo object if any.
+  // The object must really be there and stay small: the upload URL signs the
+  // size, but the stored object is what counts.
+  const storage = getStorage()
+  const stored = await storage.head(key)
+  if (!stored) throw new Error('Logo upload not found')
+  if (stored.sizeBytes > MAX_LOGO_BYTES || !stored.contentType?.startsWith('image/')) {
+    await storage.delete([key])
+    throw new Error('Logo file rejected')
+  }
+
+  // logo_url is written only here, with the service client (migration 0073
+  // revokes it from the user's own client), so the stored value is always a
+  // key that passed the checks above.
+  const admin = createSupabaseAdminClient()
+  if (!admin) throw new Error('Storage not configured')
+
   const { data: profile } = await supabase
     .from('profiles')
     .select('logo_url')
     .eq('user_id', user.id)
     .single()
-  if (profile?.logo_url && profile.logo_url !== key) {
-    await getStorage().delete([profile.logo_url])
-  }
 
-  const { error } = await supabase
+  const { error } = await admin
     .from('profiles')
     .update({ logo_url: key })
     .eq('user_id', user.id)
   if (error) throw new Error(`Failed to save logo: ${error.message}`)
+
+  // Replace, not accumulate: drop the previous logo object — but only one that
+  // provably belongs to this user. Never delete a key just because a row says so.
+  const previous = profile?.logo_url
+  if (previous !== key && isOwnBrandKey(user.id, previous)) {
+    await storage.delete([previous]).catch((cause: unknown) =>
+      console.error('saveLogoKey: old logo delete failed', cause)
+    )
+  }
 
   revalidatePath(`/${locale}/dashboard/settings`)
 }

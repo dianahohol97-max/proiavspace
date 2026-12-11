@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { isGalleryUnlocked } from '@/lib/gallery-access'
+import { downloadsDisabledResponse, readDownloadsSetting } from '@/lib/gallery/downloads'
 import { getStorage } from '@/lib/storage'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   // and not expired) and a password gallery needs the unlock cookie.
   const { data: asset } = await (createSupabaseAdminClient() ?? supabase)
     .from('assets')
-    .select('id, r2_key, gallery_id, owner_id')
+    .select('id, r2_key, gallery_id, owner_id, hidden_from_client')
     .eq('id', params.id)
     .single()
 
@@ -49,8 +50,19 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   } = await supabase.auth.getUser()
   const isOwner = user?.id === asset.owner_id
 
+  // Hidden from the client (0054): only the owner can still download it.
+  if (!isOwner && asset.hidden_from_client) {
+    return NextResponse.json({ error: 'not_found' }, { status: 404 })
+  }
+
   if (!isOwner && !(await isGalleryUnlocked({ id: gallery.id, has_password: gallery.has_password }))) {
     return NextResponse.json({ error: 'locked' }, { status: 403 })
+  }
+
+  // «Клієнт може завантажувати фото» вимкнено (0070): 403 з людським текстом.
+  // Власник галереї завантажує завжди. Без міграції колонки нема → дозволено.
+  if (!isOwner && !(await readDownloadsSetting(supabase, gallery.id)).enabled) {
+    return downloadsDisabledResponse(request, 'text')
   }
 
   const fileName = asset.r2_key.split('/').pop() ?? 'photo.jpg'

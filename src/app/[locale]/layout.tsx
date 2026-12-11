@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { isLocale, locales } from '@/lib/i18n/config'
+import { defaultLocale, isLocale, locales } from '@/lib/i18n/config'
+import { getDictionary } from '@/lib/i18n'
 import { brandOgImage } from '@/lib/seo/pages'
 import { BASE_URL, BRAND, OG_LOCALE, isIndexedLocale } from '@/lib/seo/site'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
@@ -13,13 +14,11 @@ import '@/app/globals.css'
  * noindex and only need a sane title and share card. No canonical here: a
  * canonical inherited from the layout would point every child page at /uk.
  */
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const locale = isLocale(params.locale) ? params.locale : 'uk'
-  const uk = locale === 'uk'
-  const title = uk ? 'проЯв — онлайн-галереї для фотографів' : 'proiav — online client galleries for photographers'
-  const description = uk
-    ? 'Онлайн-галерея для фотографа: передайте зйомку клієнту красивим посиланням, з відбором фото, паролем і завантаженням оригіналів.'
-    : 'Online client galleries for photographers: deliver a shoot with a beautiful link, favourites, a password and full-resolution downloads.'
+  const { pages } = await getDictionary(locale)
+  const title = pages.siteTitle
+  const description = pages.siteDescription
 
   const verificationOther: Record<string, string> = {}
   if (process.env.BING_SITE_VERIFICATION) verificationOther['msvalidate.01'] = process.env.BING_SITE_VERIFICATION
@@ -61,7 +60,13 @@ export default function LocaleLayout({
   children: React.ReactNode
   params: { locale: string }
 }) {
-  if (!isLocale(params.locale)) notFound()
+  // The 404 page (./not-found.tsx) is rendered through this root layout
+  // WITHOUT route params: calling notFound() for a missing locale there
+  // throws inside the 404 itself and leaves an empty error page. A missing
+  // locale falls back to the default (the 404 view corrects <html lang>);
+  // a wrong one is still a 404.
+  if (params.locale !== undefined && !isLocale(params.locale)) notFound()
+  const locale = isLocale(params.locale) ? params.locale : defaultLocale
 
   return (
     // translate="no" + notranslate app-wide: browser machine translation
@@ -70,7 +75,7 @@ export default function LocaleLayout({
     // the still-active translator → fatal removeChild/appendChild and a white
     // screen (reproduced 1:1 in a headless simulation). The app ships its own
     // localization (uk/en + per-site languages), so MT adds nothing here.
-    <html lang={params.locale} translate="no" className="notranslate">
+    <html lang={locale} translate="no" className="notranslate">
       <body className="min-h-screen bg-bg text-fg antialiased">
         {children}
         {/* Lightweight crash telemetry: on the first uncaught client error per

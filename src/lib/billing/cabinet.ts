@@ -115,7 +115,8 @@ export function billingOverview(input: {
 }): BillingOverview {
   const now = input.now ?? Date.now()
   const { profile } = input
-  const effective = effectiveGalleryPlan(profile.plan, profile.grace_until)
+  // The same clock as the rest of the overview (tests pass a fixed `now`).
+  const effective = effectiveGalleryPlan(profile.plan, profile.grace_until, now)
   const planId = effective.id
   const isFree = planId === 'free'
 
