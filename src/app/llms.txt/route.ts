@@ -58,15 +58,15 @@ ${pricing}
 
 ## Посилання / Links
 
-- Головна: https://proiav.space/uk
-- Онлайн-галерея для фотографа: https://proiav.space/uk/halerei
-- Тарифи: https://proiav.space/uk/tsiny
-- Галерея з паролем: https://proiav.space/uk/halereia-z-parolem
-- Для весільних фотографів: https://proiav.space/uk/dlia-vesilnykh-fotohrafiv
-- Перехід з Pixieset: https://proiav.space/uk/mihratsiia
-- Демо клієнтської галереї: https://proiav.space/uk/gallery-demo
-- Блог із порадами для фотографів: https://proiav.space/uk/blog
-- English: https://proiav.space/en
+- [Головна](https://proiav.space/uk)
+- [Онлайн-галерея для фотографа](https://proiav.space/uk/halerei)
+- [Тарифи](https://proiav.space/uk/tsiny)
+- [Галерея з паролем](https://proiav.space/uk/halereia-z-parolem)
+- [Для весільних фотографів](https://proiav.space/uk/dlia-vesilnykh-fotohrafiv)
+- [Перехід з Pixieset](https://proiav.space/uk/mihratsiia)
+- [Демо клієнтської галереї](https://proiav.space/uk/gallery-demo)
+- [Блог із порадами для фотографів](https://proiav.space/uk/blog)
+- [English](https://proiav.space/en)
 `
 
 export function GET() {

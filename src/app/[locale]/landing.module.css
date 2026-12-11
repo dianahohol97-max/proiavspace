@@ -216,7 +216,7 @@
   box-shadow: 0 1px 0 rgba(13,12,10,.03); transition: transform .25s ease;
 }
 .b:hover { transform: translateY(-4px); }
-.b h4 { font-weight: 700; margin: 10px 0 0; font-size: 15.5px; line-height: 1.4; letter-spacing: -.01em; }
+.b h3 { font-weight: 700; margin: 10px 0 0; font-size: 15.5px; line-height: 1.4; letter-spacing: -.01em; }
 .bTall { composes: b; grid-row: span 2; }
 .bWide { composes: b; grid-column: span 2; }
 .bCoal { composes: b; background: var(--color-coal); color: #f2f1ec; }
@@ -252,6 +252,7 @@
   color: #1e1c17; margin: 0 0 clamp(28px, 5vw, 52px) -6px; white-space: nowrap;
   padding-top: clamp(28px, 5vw, 52px);
 }
+.huge::before { content: attr(data-text); }
 .principles .h2 { color: #f2f1ec; }
 .principles .secHead p { color: #8f8d84; }
 .prGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 40px; }

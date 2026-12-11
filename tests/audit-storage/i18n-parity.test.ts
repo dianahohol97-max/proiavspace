@@ -295,3 +295,13 @@ describe('i18n: множина через Intl.PluralRules', () => {
     assert.deepEqual(placeholders('{n, plural, one {# x {name}} other {#}} {date}'), ['date', 'n', 'name'])
   })
 })
+
+describe('i18n: слово «Мова» перемикача мов', () => {
+  test('languageWord (config) = pages.languageAria у кожному словнику', async () => {
+    const { languageWord } = await import('@/lib/i18n/config')
+    const dicts = { uk, en, pl, de, es, fr, it: itDict, ro, pt } as Record<string, PartialDictionary>
+    for (const [locale, dict] of Object.entries(dicts)) {
+      assert.equal(languageWord[locale as keyof typeof languageWord], dict.pages?.languageAria, locale)
+    }
+  })
+})

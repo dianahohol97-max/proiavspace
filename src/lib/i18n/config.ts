@@ -24,6 +24,23 @@ export const localeLabels: Record<Locale, string> = {
 }
 
 /** Full endonyms — shown in the photographer's dashboard language picker. */
+/**
+ * «Language» in each language — the language switcher's accessible name on
+ * client-side pages that have no dictionary at hand. Same as the
+ * dictionaries' `pages.languageAria` (a test keeps them equal).
+ */
+export const languageWord: Record<Locale, string> = {
+  uk: 'Мова',
+  en: 'Language',
+  pl: 'Język',
+  de: 'Sprache',
+  es: 'Idioma',
+  fr: 'Langue',
+  it: 'Lingua',
+  ro: 'Limbă',
+  pt: 'Idioma',
+}
+
 export const localeNames: Record<Locale, string> = {
   uk: 'Українська',
   en: 'English',

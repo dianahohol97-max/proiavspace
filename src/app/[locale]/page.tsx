@@ -322,7 +322,7 @@ export default async function LandingPage({ params }: { params: { locale: string
                 <Ph n="12" sizes={SIZES.bSel} />
                 <Ph n="15" sizes={SIZES.bSel}><i>♥</i></Ph>
               </div>
-              <h4>{t.bento.cards.selection.text}</h4>
+              <h3>{t.bento.cards.selection.text}</h3>
             </div>
             <div className={s.b}>
               <Ph n="06" className={s.bPhoto} sizes={SIZES.bentoPhoto} />
@@ -332,24 +332,24 @@ export default async function LandingPage({ params }: { params: { locale: string
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.protection.label}</span>
-              <h4>{t.bento.cards.protection.text}</h4>
+              <h3>{t.bento.cards.protection.text}</h3>
             </div>
             <div className={s.bCoal}>
               <span className={s.lbl}>{t.bento.cards.archive.label}</span>
-              <h4>{t.bento.cards.archive.text}</h4>
+              <h3>{t.bento.cards.archive.text}</h3>
             </div>
             <div className={s.bHot}>
               <span className={s.lbl}>{t.bento.cards.watermark.label}</span>
-              <h4>{t.bento.cards.watermark.text}</h4>
+              <h3>{t.bento.cards.watermark.text}</h3>
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.stats.label}</span>
               <span className={s.big}>{t.bento.cards.stats.number}</span>
-              <h4 className={s.bMutedText}>{t.bento.cards.stats.text}</h4>
+              <h3 className={s.bMutedText}>{t.bento.cards.stats.text}</h3>
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.themes.label}</span>
-              <h4>{t.bento.cards.themes.text}</h4>
+              <h3>{t.bento.cards.themes.text}</h3>
               <div className={s.chipsMini}>
                 {/* The card is one 132px row tall — three chips fit, five were clipped */}
                 {t.bento.cards.themes.chips.slice(0, 3).map((chip) => (
@@ -365,15 +365,15 @@ export default async function LandingPage({ params }: { params: { locale: string
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.slideshow.label}</span>
-              <h4>{t.bento.cards.slideshow.text}</h4>
+              <h3>{t.bento.cards.slideshow.text}</h3>
             </div>
             <div className={s.bWide}>
               <span className={s.lbl}>{t.bento.cards.video.label}</span>
-              <h4>{t.bento.cards.video.text}</h4>
+              <h3>{t.bento.cards.video.text}</h3>
             </div>
             <div className={s.b}>
               <span className={s.lbl}>{t.bento.cards.languages.label}</span>
-              <h4>{t.bento.cards.languages.text}</h4>
+              <h3>{t.bento.cards.languages.text}</h3>
             </div>
           </div>
         </section>
@@ -382,9 +382,9 @@ export default async function LandingPage({ params }: { params: { locale: string
       {/* ---------- principles ---------- */}
       <section className={`${s.principles} ${s.lazyPrinciples}`}>
         <div className={s.wrap}>
-          <p className={s.huge} aria-hidden="true">
-            {t.principles.huge}
-          </p>
+          {/* Decorative ghost word: drawn by CSS from data-text, so it is not
+              read out and not counted as low-contrast text. */}
+          <p className={s.huge} aria-hidden="true" data-text={t.principles.huge} />
           <Reveal>
             <div className={s.secHead}>
               <h2 className={s.h2}>{t.principles.title}</h2>

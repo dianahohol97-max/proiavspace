@@ -83,8 +83,12 @@ test.describe('сітка: заміна серверної сітки вірту
     })
     await page.goto('/uk/gallery-demo')
     await expect(page.locator('main figure:visible img').first()).toBeAttached()
+    const isTileStart = (entry: string) => entry.startsWith('start /themes/') && !/\/07(-1080)?\.webp$/.test(entry)
+    // On a slow phone the first tile may start a moment after the <img> is
+    // attached: wait for it, then check it came after the cover.
+    await expect.poll(() => order.findIndex(isTileStart), { timeout: 15_000 }).toBeGreaterThanOrEqual(0)
     const coverDone = order.findIndex((entry) => /^\/themes\/07(-1080)?\.webp$/.test(entry))
-    const firstTile = order.findIndex((entry) => entry.startsWith('start /themes/') && !/\/07(-1080)?\.webp$/.test(entry))
+    const firstTile = order.findIndex(isTileStart)
     expect(coverDone).toBeGreaterThanOrEqual(0)
     expect(firstTile).toBeGreaterThan(coverDone)
   })

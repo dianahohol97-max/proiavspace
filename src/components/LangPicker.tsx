@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { locales, localeLabels, localeNames, type Locale } from '@/lib/i18n/config'
+import { languageWord, locales, localeLabels, localeNames, type Locale } from '@/lib/i18n/config'
 
 /**
  * Where a language link goes: the same page in that language, or — when the
@@ -23,14 +23,14 @@ function langHref(l: Locale, rest: string, available?: readonly Locale[]): strin
 export function LangPicker({
   current,
   full = false,
-  label = 'Language',
+  label,
   up = false,
   available,
 }: {
   current: Locale
   /** Endonyms («Polski», «Deutsch») instead of codes — the dashboard. */
   full?: boolean
-  /** Accessible name of the trigger, in the page language. */
+  /** Accessible name of the trigger, in the page language (default: «Мова» etc. of `current`). */
   label?: string
   /** Open the menu upwards (pickers at the bottom of a sidebar). */
   up?: boolean
@@ -44,7 +44,9 @@ export function LangPicker({
   return (
     <details className="group relative inline-block text-sm [&_summary::-webkit-details-marker]:hidden">
       <summary
-        aria-label={label}
+        // Starts with the visible text («UA»), so voice control and screen
+        // readers agree with what is on screen.
+        aria-label={`${names[current]} — ${label ?? languageWord[current]}`}
         className="flex cursor-pointer select-none list-none items-center gap-1.5"
         style={{ color: 'inherit' }}
       >
@@ -83,7 +85,7 @@ export function LangPicker({
  */
 export function LangList({
   current,
-  label = 'Language',
+  label,
   className,
   onNavigate,
   available,
@@ -98,7 +100,7 @@ export function LangList({
   const pathname = usePathname()
   const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/'
   return (
-    <ul aria-label={label} className={className}>
+    <ul aria-label={label ?? languageWord[current]} className={className}>
       {locales.map((l) => (
         <li key={l}>
           <Link
