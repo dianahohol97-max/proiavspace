@@ -287,6 +287,10 @@ export function SupportForm({
               ref={fileInput}
               data-testid="support-files"
               type="file"
+              // The visible button below opens it; keep the hidden input out
+              // of the tab order and give it the same name for screen readers.
+              aria-label={t.filesAdd}
+              tabIndex={-1}
               accept="image/png,image/jpeg,image/webp"
               multiple
               className="sr-only"

@@ -356,7 +356,7 @@ export default async function ManageGalleryPage({
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">
             <span
               data-testid="publish-status"
-              className={`${pill} ${gallery.is_published ? 'bg-emerald-600/10 text-emerald-700' : 'bg-amber-500/15 text-amber-800'}`}
+              className={`${pill} ${gallery.is_published ? 'bg-emerald-600/10 text-emerald-800' : 'bg-amber-500/15 text-amber-800'}`}
             >
               {gallery.is_published ? dict.dashboard.published : dict.dashboard.draft}
             </span>

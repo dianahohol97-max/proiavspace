@@ -28,7 +28,7 @@ const PHOTOS: { src: string; ratio: string; pos: string; alt: 1 | 2 | 3 | 4 | 5 
 ]
 
 const THEMES = {
-  light: { name: 'themeLight', bg: '#faf9f7', fg: '#17161a', line: '#e7e4dd', mut: '#8a8781' },
+  light: { name: 'themeLight', bg: '#faf9f7', fg: '#17161a', line: '#e7e4dd', mut: '#6e6c67' },
   dark: { name: 'themeDark', bg: '#1b1a18', fg: '#f5f2ec', line: '#37342e', mut: '#a09b90' },
   cream: { name: 'themeCream', bg: '#f4efe6', fg: '#26242a', line: '#ddd5c6', mut: '#8d8676' },
 } as const

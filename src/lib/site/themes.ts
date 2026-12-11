@@ -85,7 +85,7 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
     id: 'tysha',
     tokens: {
       ...base,
-      bg: '#f2f1ed', fg: '#161513', muted: '#8a8781', accent: '#161513', line: '#dedcd5',
+      bg: '#f2f1ed', fg: '#161513', muted: '#6e6c67', accent: '#161513', line: '#dedcd5',
       fontLabel: MONO,
     },
     // «Опівніч»: warm near-black, candle ivory, muted flame gold. Contrast on
@@ -109,7 +109,7 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
     id: 'plivka',
     tokens: {
       ...base,
-      bg: '#f2efe6', fg: '#232a20', muted: '#6f7565', accent: '#c47a2e', line: '#ddd8c8',
+      bg: '#f2efe6', fg: '#232a20', muted: '#686d5e', accent: '#c47a2e', line: '#ddd8c8',
       fontDisplay: 'Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif',
       fontLabel: MONO,
     },
@@ -127,7 +127,7 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
     id: 'galereia',
     tokens: {
       ...base,
-      bg: '#ffffff', fg: '#111114', muted: '#86868c', accent: '#c8331f', line: '#e9e9ec',
+      bg: '#ffffff', fg: '#111114', muted: '#747479', accent: '#c8331f', line: '#e9e9ec',
       fontDisplay: HELV, fontBody: HELV,
       displayTransform: 'uppercase', displayWeight: 700, displayTracking: '-0.02em',
     },
@@ -136,7 +136,7 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
     id: 'arkhiv',
     tokens: {
       ...base,
-      bg: '#f5f2ea', fg: '#211f1c', muted: '#8c877c', accent: '#211f1c', line: '#dbd6c8',
+      bg: '#f5f2ea', fg: '#211f1c', muted: '#716d64', accent: '#211f1c', line: '#dbd6c8',
       fontBody: SERIF, fontLabel: SERIF,
     },
   },

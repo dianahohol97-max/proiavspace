@@ -222,7 +222,7 @@
 .bCoal { composes: b; background: var(--color-coal); color: #f2f1ec; }
 .bCoal .lbl { color: #8f8d84; }
 .bHot { composes: b; background: var(--color-accent); color: #fff; }
-.bHot .lbl { color: rgba(255,255,255,.75); }
+.bHot .lbl { color: rgba(255,255,255,.92); }
 .bPhoto { position: absolute; inset: 0; border-radius: 0; }
 .over { position: relative; z-index: 1; margin-top: auto; }
 .over .lbl { color: rgba(255,255,255,.85); }

@@ -113,7 +113,7 @@ export default async function ArticlePage({
                 <Link
                   key={topic.slug}
                   href={`/uk/blog/tema/${topic.slug}`}
-                  className="rounded-full bg-[#eceada] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted no-underline hover:text-fg"
+                  className="rounded-full bg-[#eceada] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#5f5d57] no-underline hover:text-fg"
                 >
                   {topic.name}
                 </Link>

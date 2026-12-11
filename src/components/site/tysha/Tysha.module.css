@@ -27,8 +27,8 @@
 .root {
   --t-bg: var(--site-bg);
   --t-fg: var(--site-fg);
-  /* the token (#8a8781) is 3.2:1 on the paper — galleries keep it; the site
-     uses a deeper warm grey for small text (5.2:1) */
+  /* the token (#6e6c67) is 4.6:1 on the paper; the site's small text
+     uses a deeper warm grey (5.2:1) */
   --t-muted: #67645f;
   --t-line: var(--site-line);
   --t-serif: 'Tysha Serif', 'Tysha Serif Fallback', Georgia, serif;

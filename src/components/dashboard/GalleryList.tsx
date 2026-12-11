@@ -198,7 +198,7 @@ function GalleryCard({
           style={gallery.coverUrl ? { backgroundImage: `url("${gallery.coverUrl}")` } : undefined}
         >
           {!gallery.coverUrl && (
-            <span className="absolute inset-0 grid place-items-center text-sm font-bold text-muted">{labels.noPhotosYet}</span>
+            <span className="absolute inset-0 grid place-items-center text-sm font-bold text-[#5f5d57]">{labels.noPhotosYet}</span>
           )}
         </span>
         <span className="mt-3 block px-1">
