@@ -675,6 +675,8 @@ export const pt: PartialDictionary = {
     backToPortfolio: 'Voltar ao portfólio',
     openAlbum: 'Abrir álbum',
     contactLead: 'Conte-me a sua data e a sua ideia — eu respondo e digo por onde começar.',
+    moreWork: 'Mais fotos',
+    datesHint: 'Escolha uma data livre — ela entra logo no seu pedido.',
   },
   settings: {
     title: 'Definições do perfil',

@@ -66,6 +66,8 @@ export function siteLabelsFromDict(dict: Dictionary, locale: string): SiteLabels
     backToPortfolio: p.backToPortfolio,
     openAlbum: p.openAlbum,
     contactLead: p.contactLead,
+    moreWork: p.moreWork,
+    datesHint: p.datesHint,
   }
 }
 

@@ -79,8 +79,10 @@ export interface CardData {
   >>
 }
 
-/** «Усі» shows at most this many of the photographer's best frames. */
-export const BEST_MAX = 15
+/** The photographer's best frames: at most this many in all (the «more» view)… */
+export const BEST_MAX = 25
+/** …and this many on the page itself. */
+export const BEST_ON_PAGE = 8
 
 const DEFAULT_GIFT: Record<GiftKind, (L: SiteLabels) => [string, string]> = {
   certificate: (L) => [L.giftCertificate ?? 'Подарунковий сертифікат', L.giftCertificateText ?? ''],
@@ -192,7 +194,8 @@ export function buildCard({
     ...(c.email ? [{ kind: 'email' as const, href: `mailto:${c.email}`, label: c.email }] : []),
   ]
 
-  const bookHref = leadForm ? '#contact' : c.bookingUrl || bookingNav?.href || '#contact'
+  // Open dates win: «Забронювати дату» leads to the booking section when it is on.
+  const bookHref = bookingNav ? bookingNav.href : leadForm ? '#contact' : c.bookingUrl || '#contact'
   const navLinks = [
     ...(grid.length > 0 ? [{ href: '#portfolio', label: labels.portfolio }] : []),
     ...(content.pricing.items.length > 0 ? [{ href: '#pricing', label: labels.pricing }] : []),

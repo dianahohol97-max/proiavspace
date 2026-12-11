@@ -3,11 +3,13 @@ import { BASE_URL } from '@/lib/seo/site'
 import { Backpack, Camera, Clock, Instagram, Mail, MapPin, Phone, Quote, Send, Wallet } from 'lucide-react'
 import { ImageStreamHero, type StreamImage } from '@/components/ui/image-stream-hero'
 import type { LeadFormLabels } from '../LeadForm'
-import type { BookingNav, LangSwitch, PortfolioItem, SiteLabels } from '../SiteRenderer'
+import type { BookingNav, LangSwitch, PortfolioItem, SiteBooking, SiteLabels } from '../SiteRenderer'
+import { BookingWidget } from '@/components/BookingWidget'
+import { FreeCalendar } from '../sviato/Calendar'
 import { MotionRoot } from '../motion/lazy'
 import { Picture } from '../motion/Picture'
 import { GiftsBlock } from '../card/blocks'
-import { buildCard, mergeSkin, ratioOf, type CardContactLink } from '../card/data'
+import { BEST_ON_PAGE, buildCard, mergeSkin, ratioOf, type CardContactLink } from '../card/data'
 import { CardLeadForm, CardNav } from '../card/islands'
 import chrome from '../card/Chrome.module.css'
 import { STREAM_FONT_URLS } from './fonts'
@@ -48,6 +50,8 @@ export function ThemePotik({
   leadForm,
   bookingNav,
   platformCredit = false,
+  freeDates = [],
+  booking,
 }: {
   content: SiteContent
   displayName: string | null
@@ -58,10 +62,22 @@ export function ThemePotik({
   leadForm?: { handle: string | null; labels: LeadFormLabels }
   bookingNav?: BookingNav
   platformCredit?: boolean
+  /** yyyy-mm-dd, Kyiv time: open dates (real sites) or sample ones (demos). */
+  freeDates?: string[]
+  /** Booking on and open dates: the widget goes inside the dates section. */
+  booking?: SiteBooking
 }) {
   const card = buildCard({ content, displayName, portfolio, labels, leadForm: !!leadForm, bookingNav, gridMax: 12 })
   const { brand, title, portrait, bookHref, reviews, packs, L } = card
   const sectionNames = new Set(card.sections.map((x) => x.label))
+  // Free dates: a calendar; a date leads to the booking widget when booking is
+  // on, else to the form with the date filled in.
+  const showDates = freeDates.length > 0 || !!booking
+  const datesId = booking ? 'booking' : 'dates'
+  const navLinks =
+    showDates && !booking
+      ? [...card.navLinks.slice(0, -1), { href: '#dates', label: L.freeDates }, card.navLinks[card.navLinks.length - 1]]
+      : card.navLinks
   const skin = mergeSkin(chrome, s)
   const book = L.bookDate
 
@@ -129,7 +145,7 @@ export function ThemePotik({
           skin={skin}
           brand={brand}
           logoUrl={logoUrl}
-          links={card.navLinks}
+          links={navLinks}
           cta={{ href: bookHref, label: book }}
           langSwitch={langSwitch}
           overHero={false}
@@ -155,6 +171,7 @@ export function ThemePotik({
             {head(labels.portfolio, labels.portfolio)}
             <PotikPortfolio
               best={card.best}
+              onPage={BEST_ON_PAGE}
               sections={card.sections}
               fallbackAlt={title}
               labels={{
@@ -163,6 +180,9 @@ export function ThemePotik({
                 locale: labels.locale,
                 back: labels.backToPortfolio ?? labels.portfolio,
                 openAlbum: labels.openAlbum ?? labels.viewSeries,
+                more: labels.moreWork ?? labels.allPortfolio ?? labels.portfolio,
+                bestTitle: labels.selectedWork ?? labels.portfolio,
+                portfolio: labels.portfolio,
               }}
             />
           </section>
@@ -262,6 +282,46 @@ export function ThemePotik({
                   </div>
                 </figure>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* ---- free dates and booking ---- */}
+        {showDates && (
+          <section id={datesId} className={`${s.section} ${s.wrap}`}>
+            <div className={s.dates}>
+              <div className={s.datesSide}>
+                {head(L.freeDates, booking ? booking.sectionTitle : L.freeDates)}
+                {!booking && labels.datesHint && <p className={s.contactLead}>{labels.datesHint}</p>}
+                {!booking && (
+                  <a href={bookHref} className={s.btn}>
+                    {book}
+                  </a>
+                )}
+              </div>
+              <div className={s.datesMain}>
+                {freeDates.length > 0 && (
+                  <FreeCalendar
+                    dates={freeDates}
+                    href={booking ? '#booking-widget' : bookHref}
+                    locale={labels.locale}
+                    title={L.freeDates}
+                    freeWord={L.freeShort}
+                    s={s}
+                  />
+                )}
+                {booking && (
+                  <div id="booking-widget" className={s.bookingWidget}>
+                    <BookingWidget
+                      handle={booking.handle}
+                      locale={booking.locale}
+                      slots={booking.slots}
+                      methods={booking.methods}
+                      labels={booking.widgetLabels}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}

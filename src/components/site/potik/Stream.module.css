@@ -900,6 +900,126 @@ a.chip:hover {
   font-weight: 500;
 }
 
+/* «Більше кадрів» under the best frames */
+.moreRow {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.moreCount {
+  color: var(--p-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- free dates and booking ---- */
+.dates {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.datesSide .btn {
+  margin-top: 28px;
+}
+.datesMain {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.calendar {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background: var(--p-card);
+}
+.calTitle {
+  /* The section heading already says it. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.calMonths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.calName {
+  margin: 0 0 12px;
+  font-family: var(--p-serif);
+  font-size: 24px;
+  font-weight: 300;
+  text-transform: capitalize;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.calWd {
+  padding-bottom: 4px;
+  font-size: 12px;
+  color: var(--p-muted);
+}
+.calDay,
+.calPast,
+.calFree {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+.calDay {
+  color: var(--p-muted);
+}
+.calPast {
+  color: color-mix(in srgb, var(--p-muted) 45%, transparent);
+}
+.calFree {
+  background: var(--p-fg);
+  color: var(--p-bg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.2s var(--p-ease);
+}
+.calFree:hover {
+  transform: scale(1.06);
+}
+.calFree:focus-visible {
+  outline: 2px solid var(--p-fg);
+  outline-offset: 2px;
+}
+/* The shared booking widget, in this page's shapes and type. */
+.bookingWidget {
+  --color-bg: var(--p-bg);
+  --color-fg: var(--p-fg);
+  --color-muted: var(--p-muted);
+  --color-accent: var(--p-fg);
+  --color-border: var(--p-line);
+  --font-display: var(--p-serif);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background: var(--p-card);
+}
+.bookingWidget button,
+.bookingWidget input,
+.bookingWidget a {
+  border-radius: var(--p-ctl);
+  font-family: var(--p-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.bookingWidget button[type='submit'] {
+  background: var(--p-fg);
+  color: var(--p-bg);
+}
+
 /* ---- 6. contacts ---- */
 .contact {
   display: grid;
@@ -1017,7 +1137,11 @@ a.chip:hover {
     padding-inline: 16px;
   }
   .about,
-  .contact {
+  .contact,
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calMonths {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid {

@@ -44,12 +44,10 @@ test.describe('тема «Потік»: своє', () => {
     expect(await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Stream Serif')
   })
 
-  test('портфоліо: «Усі» — до 15 найкращих; розділ — альбоми; альбом за адресою, Esc закриває', async ({ page }) => {
+  test('портфоліо: «Усі» — 8 найкращих; розділ — альбоми; альбом за адресою, Esc закриває', async ({ page }) => {
     await page.goto(PAGE)
     await waitHydrated(page, '#portfolio [aria-pressed]')
-    const best = await page.locator('#portfolio [data-cat]').count()
-    expect(best).toBeGreaterThanOrEqual(10)
-    expect(best).toBeLessThanOrEqual(15)
+    await expect(page.locator('#portfolio [data-cat]')).toHaveCount(8)
     await expect(page.locator('#portfolio')).not.toContainText('Вибрані кадри')
 
     await page.getByRole('button', { name: 'Весілля', exact: true }).click()
@@ -110,5 +108,26 @@ test.describe('тема «Потік»: своє', () => {
     await expect(page.locator('#about h2')).toHaveText('Про мене')
     await expect(page.locator('#reviews [role=region][tabindex="0"]')).toHaveCount(1)
     await expect(page.locator('#pricing [role=region][tabindex="0"]')).toHaveCount(1)
+  })
+
+  test('«Більше кадрів» відкриває всі найкращі (до 25) за адресою #album-best', async ({ page }) => {
+    await page.goto(PAGE)
+    await waitHydrated(page, '#portfolio [aria-pressed]')
+    await page.getByRole('button', { name: /Більше кадрів/ }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByRole('heading', { name: 'Вибрані кадри' })).toBeVisible()
+    await expect(page).toHaveURL(/#album-best$/)
+    expect(await sheet.locator('img').count()).toBe(25)
+  })
+
+  test('вільні дати: календар, дата переходить у заявку', async ({ page }) => {
+    await page.goto(PAGE)
+    await expect(page.locator('#dates h2')).toHaveText('Вільні дати')
+    await expect(page.locator('nav a[href="#dates"]').first()).toBeAttached()
+    await waitHydrated(page, '#contact form')
+    await waitHydrated(page, '#dates a[href="#contact"][aria-label]')
+    const day = page.locator('#dates a[href="#contact"][aria-label]').first()
+    await day.click()
+    await expect(page.locator('#contact input[type=date]')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

@@ -17,7 +17,14 @@ export interface PotikPortfolioLabels {
   locale?: string
   back: string
   openAlbum: string
+  /** «Більше кадрів» under the grid. */
+  more: string
+  /** Title of the sheet with all the best frames. */
+  bestTitle: string
+  portfolio: string
 }
+
+const BEST_ID = 'best'
 
 const HASH = '#album-'
 
@@ -32,11 +39,14 @@ const HASH = '#album-'
  */
 export function PotikPortfolio({
   best,
+  onPage,
   sections,
   labels,
   fallbackAlt,
 }: {
   best: Photo[]
+  /** How many of the best frames the page shows; the rest open in a sheet. */
+  onPage: number
   sections: CardSection[]
   labels: PotikPortfolioLabels
   fallbackAlt: string
@@ -49,11 +59,13 @@ export function PotikPortfolio({
   const sheetRef = useRef<HTMLDivElement>(null)
 
   const albumById = useCallback(
-    (id: string) => {
+    (id: string): CardAlbum | null => {
+      if (id === BEST_ID && best.length > 0)
+        return { id: BEST_ID, title: labels.bestTitle, section: labels.portfolio, cover: best[0], photos: best }
       for (const sec of sections) for (const a of sec.albums) if (a.id === id) return a
       return null
     },
-    [sections]
+    [sections, best, labels.bestTitle, labels.portfolio]
   )
 
   // The address is the source of truth: #album-<id> opens, anything else closes.
@@ -62,7 +74,7 @@ export function PotikPortfolio({
       const h = decodeURIComponent(window.location.hash)
       const album = h.startsWith(HASH) ? albumById(h.slice(HASH.length)) : null
       setOpen(album)
-      if (album) setTab(album.section)
+      if (album && album.id !== BEST_ID) setTab(album.section)
       else setFrame(null)
     }
     sync()
@@ -148,9 +160,9 @@ export function PotikPortfolio({
       )}
 
       <div id="stream-grid">
-        {!section ? (
+        {!section && (
           <div className={s.grid}>
-            {best.map((p) => {
+            {best.slice(0, onPage).map((p) => {
               const album = albumById(p.album?.id || `s-${p.category ?? ''}`)
               const w = p.width && p.height ? p.width / p.height : 0.8
               const label = album?.title || p.caption || p.category || fallbackAlt
@@ -186,7 +198,23 @@ export function PotikPortfolio({
               )
             })}
           </div>
-        ) : (
+        )}
+        {!section && best.length > onPage && (
+          <div className={s.moreRow}>
+            <button
+              type="button"
+              className={s.btnLine}
+              onClick={(e) => {
+                const all = albumById(BEST_ID)
+                if (all) openAlbum(all, e.currentTarget)
+              }}
+            >
+              {labels.more}
+              <span className={s.moreCount}>{best.length}</span>
+            </button>
+          </div>
+        )}
+        {section && (
           <div className={s.albums} data-count={Math.min(section.albums.length, 3)}>
             {section.albums.map((a) => (
               <figure key={a.id} className={s.albumCard} data-cat={a.section}>

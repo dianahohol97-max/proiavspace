@@ -1,3 +1,4 @@
+import { intlLocale } from '@/lib/i18n/format'
 import { DateCta } from './DateCta'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -27,7 +28,7 @@ export function FreeCalendar({
   const months = [0, 1].map((k) => new Date(first.getFullYear(), first.getMonth() + k, 1, 12))
   const today = new Date().toISOString().slice(0, 10)
   const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Date(2024, 0, 1 + i).toLocaleDateString(locale === 'en' ? 'en-GB' : 'uk-UA', { weekday: 'short' })
+    new Date(2024, 0, 1 + i).toLocaleDateString(intlLocale(locale), { weekday: 'short' })
   )
   return (
     <div className={s.calendar}>
@@ -38,7 +39,7 @@ export function FreeCalendar({
           const mo = m.getMonth()
           const days = new Date(y, mo + 1, 0).getDate()
           const lead = (new Date(y, mo, 1).getDay() + 6) % 7
-          const name = m.toLocaleDateString(locale === 'en' ? 'en-GB' : 'uk-UA', { month: 'long' })
+          const name = m.toLocaleDateString(intlLocale(locale), { month: 'long' })
           return (
             <div key={`${y}-${mo}`} className={s.calMonth}>
               <p className={s.calName}>{name}</p>
@@ -54,7 +55,7 @@ export function FreeCalendar({
                 {Array.from({ length: days }, (_, i) => {
                   const iso = `${y}-${pad(mo + 1)}-${pad(i + 1)}`
                   if (free.has(iso) && iso >= today) {
-                    const label = `${new Date(`${iso}T12:00:00`).toLocaleDateString(locale === 'en' ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'long' })} — ${freeWord}`
+                    const label = `${new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long' })} — ${freeWord}`
                     return (
                       <DateCta key={iso} date={iso} href={href} className={s.calFree} label={label}>
                         {i + 1}

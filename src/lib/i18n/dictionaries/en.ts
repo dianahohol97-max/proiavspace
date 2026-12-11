@@ -667,6 +667,8 @@ export const en: Dictionary = {
     backToPortfolio: 'Back to portfolio',
     openAlbum: 'Open album',
     contactLead: 'Tell me about your date and your idea — I will reply and suggest where to start.',
+    moreWork: 'More photos',
+    datesHint: 'Pick a free date — it goes straight into your request.',
   },
   settings: {
     title: 'Profile settings',

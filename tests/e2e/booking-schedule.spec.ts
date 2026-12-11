@@ -221,6 +221,52 @@ test.describe('«Забронювати зйомку» на сайті з тем
   })
 })
 
+test.describe('«Забронювати дату» на сайті з темою «Потік»', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name === 'android', 'досить десктопа й iPhone')
+  })
+
+  test('бронювання всередині сторінки, у стилі теми: перед контактами, кнопки ведуть на #booking', async ({ page }) => {
+    reset({ user_id: FAKE_USER_ID, enabled: true, handle: 'marta', google_refresh_token: null, google_calendar_id: 'primary' })
+    state.rpc = {
+      get_site: [
+        {
+          theme: 'potik',
+          mode: 'light',
+          display_name: 'Марта Світло',
+          logo_key: null,
+          content: {
+            hero: { title: 'Марта Світло', subtitle: 'Живі кадри' },
+            about: { text: 'Знімаю без постановок.' },
+            pricing: { items: [{ name: 'Година', price: '2 500 ₴', includes: [] }] },
+            contact: { email: 'marta@example.com', phone: '', instagram: '', bookingUrl: '' },
+            settings: { languages: [], leadForm: true, booking: true },
+          },
+        },
+      ],
+      get_site_portfolio: [],
+      get_booking_profile: [
+        { display_name: 'Марта Світло', logo_key: null, has_mono: false, has_wfp: false, manual_link: null, card_details: '4441 0000 0000 0000' },
+      ],
+      get_free_slots: [{ id: '00000000-0000-4000-8000-0000000000bb', starts_at: '2027-05-15T10:00:00', duration_minutes: 720, price_uah: 18000 }],
+    }
+    await page.goto('/uk/s/marta')
+    const section = page.locator('section#booking')
+    await expect(section).toHaveCount(1)
+    await expect(section).toContainText('15.05.2027 · 10:00–22:00')
+    // Усередині теми, перед контактами, а не після підвалу.
+    const order = await page.evaluate(() => {
+      const b = document.querySelector('section#booking')!
+      const c = document.querySelector('#contact')!
+      return !!(b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+    expect(order).toBe(true)
+    for (const href of await page.locator('a', { hasText: 'Забронювати дату' }).evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
+      expect(href).toBe('#booking')
+    }
+  })
+})
+
 test.describe('секрети оплати не потрапляють у браузер', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name === 'android', 'досить десктопа й iPhone')

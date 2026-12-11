@@ -199,6 +199,8 @@ export interface SiteLabels {
   backToPortfolio?: string
   openAlbum?: string
   contactLead?: string
+  moreWork?: string
+  datesHint?: string
 }
 
 /** One selectable language in a site's switcher. */
@@ -419,7 +421,7 @@ export function SiteRenderer({
     )
   }
   // v2 one-page «візитка» themes: same props, own layout and type.
-  type CardThemeProps = Parameters<typeof ThemeStart>[0] & { freeDates?: string[] }
+  type CardThemeProps = Parameters<typeof ThemeStart>[0] & { freeDates?: string[]; booking?: SiteBooking }
   const cardThemes: Partial<Record<ThemeId, { Component: (p: CardThemeProps) => React.ReactElement; fonts: object }>> = {
     start: { Component: ThemeStart, fonts: START_FONT_VARS },
     nizhnist: { Component: ThemeNizhnist, fonts: TENDER_FONT_VARS },
@@ -452,8 +454,10 @@ export function SiteRenderer({
           bookingNav={bookingNav}
           platformCredit={platformCredit}
           freeDates={freeDates}
+          booking={booking}
         />
-        {bookingSectionEl}
+        {/* «Потік» places the booking inside its own page, in its own style. */}
+        {theme === 'potik' ? null : bookingSectionEl}
         {footerEl}
       </div>
     )

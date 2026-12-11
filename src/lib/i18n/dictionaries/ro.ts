@@ -675,6 +675,8 @@ export const ro: PartialDictionary = {
     backToPortfolio: 'Înapoi la portofoliu',
     openAlbum: 'Deschide albumul',
     contactLead: 'Spune-mi data și ideea ta — îți răspund și îți spun de unde începem.',
+    moreWork: 'Mai multe fotografii',
+    datesHint: 'Alege o dată liberă — apare imediat în cererea ta.',
   },
   settings: {
     title: 'Setările profilului',
