@@ -141,8 +141,10 @@ export default async function GalleryDemoPage({
         )}
       />
       {/* style switcher */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-3">
-        <span className="mr-1 text-xs font-semibold uppercase tracking-widest text-muted">
+      {/* On phones one scrollable row: 20+ wrapped styles pushed the photos
+          below the first screen. */}
+      <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line bg-bg px-4 py-3 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:whitespace-normal">
+        <span className="mr-1 shrink-0 text-xs font-semibold uppercase tracking-widest text-muted">
           {dict.pages.demoStyle}
         </span>
         {THEME_DEMOS.map((d) => {
@@ -151,7 +153,7 @@ export default async function GalleryDemoPage({
             <a
               key={d.value}
               href={`/${locale}/gallery-demo?theme=${d.value}`}
-              className={`rounded-full border px-3 py-1 text-sm no-underline transition-colors ${
+              className={`shrink-0 rounded-full border px-3 py-1 text-sm no-underline transition-colors ${
                 on ? 'border-fg bg-fg text-bg' : 'border-line text-fg hover:border-fg'
               }`}
             >
@@ -161,7 +163,7 @@ export default async function GalleryDemoPage({
         })}
         <a
           href={`/${locale}`}
-          className="ml-auto text-sm text-accent no-underline hover:underline"
+          className="ml-auto shrink-0 pl-2 text-sm text-accent no-underline hover:underline"
         >
           ← {dict.pages.backHome}
         </a>

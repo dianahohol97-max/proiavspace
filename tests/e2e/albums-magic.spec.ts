@@ -56,13 +56,19 @@ test.describe('магічна збірка альбому', () => {
 
     const thumbs = page.getByTestId('spread-thumb')
     const seen = new Map<string, string>()
+    let previous = JSON.stringify(await stored(page))
     for (const style of ['editorial', 'calm', 'rich']) {
       if (style !== 'editorial') {
         // Arrows work when no form field has the focus (the guides checkbox had it).
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
         await page.keyboard.press('ArrowRight')
         await expect(page.getByTestId('magic-style')).toHaveAttribute('data-style', style)
+        // The status turns «pending» only on the next render, so a bare
+        // «saved» check could still see the previous style: wait for the
+        // stored album itself to change, then for the save to settle.
+        await expect.poll(async () => JSON.stringify(await stored(page)), { timeout: 15_000 }).not.toBe(previous)
         await expect(page.getByTestId('save-status')).toHaveAttribute('data-status', 'saved', { timeout: 15_000 })
+        previous = JSON.stringify(await stored(page))
       }
       // Cover + exactly 8 spreads.
       await expect(thumbs).toHaveCount(9)
